@@ -1,0 +1,31 @@
+{
+  "name": "CHIKU Dino Arcade",
+  "short_name": "CHIKU",
+  "description": "Six original browser games starring Chiku the T-Rex. By Taranekar Group, Indore.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f1a",
+  "theme_color": "#0b0f1a",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["games", "kids", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "T-Rex Jungle Adventure", "short_name": "Adventure",
+      "url": "./games/chiku-trex-jungle-adventure.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dino Trivia", "short_name": "Trivia",
+      "url": "./games/chiku-dino-trivia.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dino Olympics 8-Bit", "short_name": "Olympics",
+      "url": "./games/chiku-dino-olympics-8bit.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
