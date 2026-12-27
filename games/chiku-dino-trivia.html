@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#241a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>CHIKU Dino Trivia | Taranekar Group</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS — "amber & fossil": warm resin, bone, jungle
+   Deliberately warmer than the adventure game so the two feel
+   like siblings rather than clones.
+   ============================================================ */
+:root{
+  --tar:#160f08;        /* deepest */
+  --soil:#241a10;       /* app bg */
+  --bark:#3a2a19;       /* panel base */
+  --stone:#5d4a33;
+  --bone:#f6ecd8;       /* light text */
+  --amber:#f5b731;      /* hero accent */
+  --amber-d:#a8720c;
+  --ember:#e2622c;
+  --leaf:#6fbf5c;
+  --leaf-d:#2f7a3d;
+  --sky:#7fd4e8;
+  --wrong:#d9453f;
+  --r:20px;
+  --fd:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  --fb:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--soil);color:var(--bone);
+  font-family:var(--fb);-webkit-user-select:none;user-select:none;
+  overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;
+  width:100%;height:100%;height:100dvh}
+
+/* jungle backdrop */
+#bg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0}
+
+.screen{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;display:none;
+  flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+          max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));}
+.screen.on{display:flex}
+.wrap{width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:12px}
+
+h1.logo{font-family:var(--fd);font-size:clamp(34px,10vw,56px);line-height:.95;text-align:center;
+  color:var(--amber);text-shadow:0 4px 0 #6b4708,0 9px 20px #000;letter-spacing:.02em}
+.tagline{text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--leaf);font-weight:800}
+h2{font-family:var(--fd);font-size:23px;text-align:center;color:var(--amber);text-shadow:0 3px 0 #4a3208}
+.sub{text-align:center;font-size:13.5px;opacity:.8;line-height:1.55}
+
+.panel{background:linear-gradient(180deg,#4a3520,#2c1f12);border:3px solid #120c06;
+  border-radius:var(--r);box-shadow:0 9px 0 #120c06,0 16px 30px rgba(0,0,0,.5),
+  inset 0 2px 0 rgba(255,255,255,.1)}
+.pad{padding:15px}
+
+.btn{touch-action:manipulation;font-family:var(--fd);font-weight:700;font-size:17px;
+  color:#2a1c08;background:linear-gradient(180deg,#ffd968,var(--amber));
+  border:3px solid #6b4708;border-radius:15px;padding:14px 18px;cursor:pointer;
+  box-shadow:0 5px 0 #6b4708;display:flex;align-items:center;justify-content:center;gap:9px;width:100%}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #6b4708}
+.btn.ghost{background:linear-gradient(180deg,#63482c,#3d2b19);color:var(--bone);
+  border-color:#120c06;box-shadow:0 5px 0 #120c06}
+.btn.ghost:active{box-shadow:0 1px 0 #120c06}
+.btn.small{font-size:14px;padding:11px 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.32);
+  border-radius:99px;padding:5px 13px;font-size:13px;font-weight:700}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;
+  background:rgba(0,0,0,.28);border-radius:12px;font-size:14px}
+.stat b{color:var(--amber);font-family:var(--fd)}
+
+/* ---------- brand ---------- */
+.brand{display:flex;align-items:center;justify-content:center;gap:11px}
+.brandMark{width:clamp(36px,9vw,46px);height:clamp(36px,9vw,46px);flex:0 0 auto;
+  filter:drop-shadow(0 3px 0 #120c06)}
+.brandTxt{display:flex;flex-direction:column;line-height:1.15}
+.brandEyebrow{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--leaf);opacity:.75;font-weight:700}
+.brandName{font-family:var(--fd);font-size:clamp(14px,4vw,18px);font-weight:700;
+  letter-spacing:.13em;text-shadow:0 2px 0 #120c06}
+.legal{text-align:center;font-size:10.5px;line-height:1.6;opacity:.6;margin-top:2px}
+.legal b{color:var(--amber);opacity:.9}
+
+/* ============================================================
+   QUIZ SCREEN
+   ============================================================ */
+#scQuiz{padding:0;display:none}
+#scQuiz.on{display:flex}
+.qTop{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:max(10px,env(safe-area-inset-top)) 12px 8px}
+.qChip{background:rgba(0,0,0,.42);border:2px solid #120c06;border-radius:99px;
+  padding:5px 11px;font-weight:800;font-size:13px;font-family:var(--fd);white-space:nowrap}
+.hearts{letter-spacing:1px;font-size:15px}
+#progWrap{flex:1;height:12px;border-radius:99px;background:rgba(0,0,0,.45);
+  border:2px solid #120c06;overflow:hidden}
+#prog{height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--amber));
+  transition:width .35s cubic-bezier(.4,1.4,.5,1)}
+#timerWrap{flex:0 0 auto;display:none}
+#timerWrap.on{display:block}
+.tRing{width:38px;height:38px;position:relative}
+.tRing svg{transform:rotate(-90deg)}
+.tRing span{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;
+  justify-content:center;font-family:var(--fd);font-size:14px;font-weight:800}
+
+/* stage where the dinosaur is drawn */
+.qStage{flex:1 1 auto;position:relative;min-height:120px}
+#qCanvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.qBadge{position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.45);border-radius:99px;padding:4px 14px;font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--leaf)}
+#soundBtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(42vw,180px);height:min(42vw,180px);border-radius:50%;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:radial-gradient(circle at 38% 32%,#8fe0f5,#2b7fa8);border:5px solid #123844;
+  box-shadow:0 8px 0 #123844;font-family:var(--fd);font-size:15px;color:#06222c;cursor:pointer;
+  touch-action:manipulation}
+#soundBtn.on{display:flex}
+#soundBtn:active{transform:translate(-50%,-50%) translateY(4px);box-shadow:0 3px 0 #123844}
+#soundBtn .ic{font-size:min(13vw,54px)}
+.ripple{position:absolute;border:4px solid rgba(143,224,245,.7);border-radius:50%;
+  pointer-events:none;animation:rip 1.1s ease-out forwards}
+@keyframes rip{from{width:60px;height:60px;opacity:.9}to{width:340px;height:340px;opacity:0}}
+
+.qText{flex:0 0 auto;text-align:center;font-family:var(--fd);
+  font-size:clamp(17px,4.8vw,24px);line-height:1.3;padding:6px 16px 10px;
+  text-shadow:0 3px 0 #120c06,0 6px 14px #000}
+
+/* answers */
+.answers{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;
+  padding:0 12px max(12px,env(safe-area-inset-bottom))}
+.ansBtn{touch-action:manipulation;position:relative;min-height:62px;border-radius:16px;
+  border:3px solid #120c06;background:linear-gradient(180deg,#6b4e2e,#42301c);
+  box-shadow:0 5px 0 #120c06;color:var(--bone);font-family:var(--fd);font-size:16px;
+  font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:7px;padding:9px 10px;text-align:center;line-height:1.2;overflow:hidden}
+.ansBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #120c06}
+.ansBtn.pic{min-height:96px;padding:4px}
+.ansBtn canvas{width:100%;height:100%;display:block}
+.ansBtn.right{background:linear-gradient(180deg,#7fd86a,var(--leaf-d));border-color:#164d20;
+  box-shadow:0 5px 0 #164d20;animation:pop .35s}
+.ansBtn.wrong{background:linear-gradient(180deg,#e8615c,#8f2320);border-color:#4d100e;
+  box-shadow:0 5px 0 #4d100e;animation:shake .35s}
+.ansBtn.dim{opacity:.4}
+.ansBtn .mk{position:absolute;top:5px;right:8px;font-size:17px}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* feedback banner */
+#fb{position:absolute;left:0;right:0;bottom:0;z-index:5;transform:translateY(110%);
+  transition:transform .3s cubic-bezier(.3,1.5,.5,1);
+  background:linear-gradient(180deg,#3f2d1a,#241a10);border-top:4px solid var(--amber);
+  border-radius:22px 22px 0 0;padding:16px 18px max(18px,env(safe-area-inset-bottom));
+  box-shadow:0 -10px 30px rgba(0,0,0,.55)}
+#fb.on{transform:translateY(0)}
+#fb.good{border-top-color:var(--leaf)}
+#fb.bad{border-top-color:var(--wrong)}
+#fbTitle{font-family:var(--fd);font-size:21px;margin-bottom:4px}
+#fbBody{font-size:14px;line-height:1.55;opacity:.9}
+#fbNext{margin-top:12px}
+
+/* ---------- trivia time slide ---------- */
+#scTrivia .card{position:relative;overflow:hidden}
+.tvRibbon{font-family:var(--fd);letter-spacing:.2em;font-size:12px;text-transform:uppercase;
+  color:var(--soil);background:var(--amber);border-radius:99px;padding:5px 16px;
+  align-self:center;font-weight:800}
+.tvIcon{font-size:52px;text-align:center;line-height:1.2}
+.tvFact{font-size:16.5px;line-height:1.65;text-align:center}
+.tvFact b{color:var(--amber)}
+#tvArt{width:100%;height:130px;display:block}
+
+/* ---------- level map ---------- */
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.node{position:relative;min-height:96px;aspect-ratio:1/1;border-radius:17px;
+  border:3px solid #120c06;background:linear-gradient(180deg,#63482c,#3a2a19);
+  box-shadow:0 5px 0 #120c06;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;cursor:pointer;padding:6px;touch-action:manipulation}
+.node:active{transform:translateY(3px);box-shadow:0 2px 0 #120c06}
+.node .em{font-size:24px}
+.node .nm{font-size:10px;text-align:center;line-height:1.15;opacity:.9}
+.node .st{font-size:11px;color:var(--amber);height:13px;letter-spacing:1px}
+.node.lock{filter:saturate(.35) brightness(.72)}
+
+/* ---------- dino book ---------- */
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.bcard{border:3px solid #120c06;border-radius:16px;background:rgba(0,0,0,.26);
+  padding:8px;text-align:center;cursor:pointer;touch-action:manipulation}
+.bcard canvas{width:100%;height:74px;display:block}
+.bcard .n{font-family:var(--fd);font-size:13px;margin-top:4px}
+.bcard .d{font-size:10.5px;opacity:.7}
+.bcard.lock{filter:grayscale(1) brightness(.4)}
+.bcard.lock .n::after{content:' 🔒'}
+
+/* ---------- misc ---------- */
+.tg{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;
+  background:rgba(0,0,0,.28);border-radius:12px;font-size:14px}
+.sw2{touch-action:manipulation;width:52px;height:29px;border-radius:99px;background:#1b120a;
+  border:2px solid #120c06;position:relative;cursor:pointer;flex:0 0 auto}
+.sw2 i{position:absolute;top:1px;left:1px;width:23px;height:23px;border-radius:99px;
+  background:#6e5c46;transition:.15s}
+.sw2.on{background:#7a5a17}
+.sw2.on i{left:24px;background:var(--amber)}
+.hlist{font-size:13.5px;line-height:1.8;text-align:left}
+.hlist li{margin-left:18px}
+#burst{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;pointer-events:none}
+/* A <canvas> is a REPLACED element. With position:absolute and top/right/bottom/left
+   all zero but no width/height, it does NOT stretch to its parent — it falls back to
+   its intrinsic size, i.e. the width/height ATTRIBUTES. The render loop set those
+   attributes from clientWidth every frame, so each frame made the canvas bigger:
+   300 -> 900 -> 2700 ... until it covered the whole menu and swallowed every tap.
+   The menu looked frozen while the engine happily ran at 60fps.
+   Every canvas therefore gets an explicit CSS size, and decorative ones can never
+   receive pointer events. */
+#mascot{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#bg,#mascot,#qCanvas,#tvArt{pointer-events:none}
+#app canvas{max-width:100%}
+</style>
+</head>
+<body>
+<noscript><div style="padding:30px;font:16px system-ui;color:#f6ecd8">
+This game needs JavaScript switched on in your browser.</div></noscript>
+<div id="app">
+  <canvas id="bg"></canvas>
+
+  <!-- ================= MENU ================= -->
+  <div class="screen on" id="scMenu">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="brandMark" viewBox="0 0 64 64" role="img" aria-label="Taranekar Group">
+          <defs><linearGradient id="tg" x1="0" y1="0" x2=".35" y2="1">
+            <stop offset="0" stop-color="#ffd968"/><stop offset=".5" stop-color="#f5b731"/>
+            <stop offset="1" stop-color="#6fbf5c"/></linearGradient></defs>
+          <path d="M32 3 L58 13.5 V33 C58 47.5 46.5 56.5 32 61 C17.5 56.5 6 47.5 6 33 V13.5 Z"
+                fill="url(#tg)" stroke="#120c06" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M32 3 L58 13.5 V33 C58 47.5 46.5 56.5 32 61 Z" fill="rgba(0,0,0,.13)"/>
+          <path d="M17 20 H47 V28.5 H36.4 V47 H27.6 V28.5 H17 Z" fill="#241a10"/>
+          <path d="M32 47 C36 43 39 41.5 42 41.5 C42 45 39.5 48 32 48.6 Z" fill="#241a10" opacity=".85"/>
+        </svg>
+        <div class="brandTxt"><span class="brandEyebrow">Presented by</span>
+          <span class="brandName">TARANEKAR GROUP</span></div>
+      </div>
+      <div style="height:clamp(96px,20vh,170px);position:relative">
+        <canvas id="mascot"></canvas>
+      </div>
+      <h1 class="logo">🦕 DINO TRIVIA</h1>
+      <div class="tagline">A CHIKU Quiz Adventure</div>
+      <button class="btn" id="playBtn">▶ PLAY</button>
+      <div class="grid2">
+        <button class="btn ghost" data-go="levels">🗺 LEVELS</button>
+        <button class="btn ghost" data-go="book">📖 DINO BOOK</button>
+        <button class="btn ghost" data-go="facts">💡 FUN FACTS</button>
+        <button class="btn ghost" data-go="awards">🏆 AWARDS</button>
+        <button class="btn ghost" data-go="how">❓ HOW TO PLAY</button>
+        <button class="btn ghost" data-go="settings">⚙ SETTINGS</button>
+      </div>
+      <button class="btn ghost small" data-go="test" style="opacity:.75">🩺 SELF-TEST</button>
+      <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap">
+        <span class="pill">🦴 <b id="mScore">0</b></span>
+        <span class="pill">⭐ <b id="mStars">0</b></span>
+        <span class="pill">📖 <b id="mDex">0</b>/11</span>
+      </div>
+      <div class="legal">© <span id="cYear">2026</span> <b>TARANEKAR GROUP</b>. All rights reserved.<br>
+        CHIKU Dino Trivia. All characters, artwork and code are original.</div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div class="screen" id="scQuiz">
+    <div class="qTop">
+      <div class="qChip" id="lvChip">L1</div>
+      <div id="progWrap"><div id="prog"></div></div>
+      <div class="qChip hearts" id="hearts">💚💚💚</div>
+      <div class="qChip" id="scoreChip">🦴 0</div>
+      <div id="timerWrap"><div class="tRing">
+        <svg width="38" height="38"><circle cx="19" cy="19" r="15" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="5"/>
+        <circle id="tArc" cx="19" cy="19" r="15" fill="none" stroke="#f5b731" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0"/></svg>
+        <span id="tNum">15</span></div></div>
+    </div>
+    <div class="qStage" id="qStage">
+      <canvas id="qCanvas"></canvas>
+      <div class="qBadge" id="qBadge">Who am I?</div>
+      <div id="soundBtn"><div class="ic">🔊</div>HEAR THE ROAR</div>
+    </div>
+    <div class="qText" id="qText">…</div>
+    <div class="answers" id="answers"></div>
+    <canvas id="burst"></canvas>
+    <div id="fb">
+      <div id="fbTitle">Correct!</div>
+      <div id="fbBody"></div>
+      <button class="btn" id="fbNext">NEXT ▶</button>
+    </div>
+  </div>
+
+  <!-- ================= TRIVIA TIME ================= -->
+  <div class="screen" id="scTrivia">
+    <div class="wrap">
+      <div class="panel pad card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="tvRibbon">⏳ Trivia Time</div>
+        <canvas id="tvArt"></canvas>
+        <div class="tvIcon" id="tvIcon">🌋</div>
+        <div class="tvFact" id="tvFact"></div>
+      </div>
+      <button class="btn" id="tvNext">GOT IT! ▶</button>
+    </div>
+  </div>
+
+  <!-- ================= LEVEL RESULT ================= -->
+  <div class="screen" id="scResult">
+    <div class="wrap">
+      <div class="panel pad" style="display:flex;flex-direction:column;gap:11px">
+        <h2 id="rsTitle">LEVEL COMPLETE!</h2>
+        <div style="text-align:center;font-size:36px;letter-spacing:6px" id="rsStars">⭐⭐⭐</div>
+        <div id="rsBody" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="sub" id="rsMsg"></div>
+      </div>
+      <button class="btn" id="rsNext">▶ NEXT LEVEL</button>
+      <button class="btn ghost" id="rsRetry">🔄 PLAY AGAIN</button>
+      <button class="btn ghost" data-go="menu">🏠 MENU</button>
+    </div>
+  </div>
+
+  <!-- ================= LEVELS ================= -->
+  <div class="screen" id="scLevels">
+    <div class="wrap">
+      <h2>🗺 Levels</h2>
+      <div class="sub">Each level has 5 questions. Get 3 right to unlock the next one.</div>
+      <div class="mapgrid" id="mapGrid"></div>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+
+  <!-- ================= DINO BOOK ================= -->
+  <div class="screen" id="scBook">
+    <div class="wrap">
+      <h2>📖 Dino Book</h2>
+      <div class="sub">Answer a dinosaur correctly to add it to your book.</div>
+      <div class="book" id="bookGrid"></div>
+      <div class="panel pad" id="bookDetail" style="display:none"></div>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+
+  <!-- ================= FUN FACTS ================= -->
+  <div class="screen" id="scFacts">
+    <div class="wrap">
+      <h2>💡 Fun Facts</h2>
+      <div class="sub">Facts you have discovered in Trivia Time.</div>
+      <div id="factList" style="display:flex;flex-direction:column;gap:9px"></div>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+
+  <!-- ================= AWARDS ================= -->
+  <div class="screen" id="scAwards">
+    <div class="wrap">
+      <h2>🏆 Awards</h2>
+      <div id="awList" style="display:flex;flex-direction:column;gap:9px"></div>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+
+  <!-- ================= HOW ================= -->
+  <div class="screen" id="scHow">
+    <div class="wrap">
+      <h2>❓ How to play</h2>
+      <div class="panel pad">
+        <ul class="hlist">
+          <li>Look at the dinosaur on the screen.</li>
+          <li>Read the question and tap one of the <b>four</b> answers.</li>
+          <li>Right answer → 🦴 bones. Answer fast for extra bones!</li>
+          <li>Answer 3 in a row for a <b>streak bonus</b>.</li>
+          <li>Every 5 questions there is a <b>Trivia Time</b> fact slide.</li>
+        </ul>
+      </div>
+      <div class="panel pad">
+        <b style="color:var(--amber)">The four kinds of question</b>
+        <ul class="hlist">
+          <li>🦖 <b>Who am I?</b> — name the dinosaur you see.</li>
+          <li>🥗 <b>Fact</b> — what it ate, how big it was, what was special.</li>
+          <li>⚖️ <b>Compare</b> — which of these four is biggest or fastest?</li>
+          <li>🔊 <b>Listen</b> — tap the speaker, then guess who made that sound.</li>
+        </ul>
+      </div>
+      <div class="panel pad">
+        <b style="color:var(--leaf)">Don't worry about mistakes</b>
+        <div style="font-size:13.5px;line-height:1.6;margin-top:5px;opacity:.9">
+          A wrong answer just shows you the right one — you always learn something and the
+          level keeps going. Hearts only decide your star rating.</div>
+      </div>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+
+  <!-- ================= SELF TEST ================= -->
+  <div class="screen" id="scTest">
+    <div class="wrap">
+      <h2>🩺 Self-Test</h2>
+      <div class="sub">If the game misbehaves, screenshot this page.</div>
+      <div class="panel pad" id="testOut" style="font-size:13px;line-height:1.75"></div>
+      <div class="panel pad" style="display:flex;flex-direction:column;gap:10px">
+        <div class="sub" style="text-align:left">Tap the box below. It must turn green.</div>
+        <div id="tapTarget" style="min-height:64px;border-radius:14px;border:3px dashed #f5b731;
+          display:flex;align-items:center;justify-content:center;font-family:var(--fd);
+          touch-action:manipulation;cursor:pointer">TAP ME</div>
+        <button class="btn small" id="testSound">🔊 TEST SOUND</button>
+      </div>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div class="screen" id="scSettings">
+    <div class="wrap">
+      <h2>⚙ Settings</h2>
+      <div class="tg">Sound effects<div class="sw2 on" data-set="sfx"><i></i></div></div>
+      <div class="tg">Background music<div class="sw2 on" data-set="music"><i></i></div></div>
+      <div class="tg">Timer on hard levels<div class="sw2 on" data-set="timer"><i></i></div></div>
+      <div class="tg">Vibration<div class="sw2 on" data-set="vibr"><i></i></div></div>
+      <button class="btn ghost" id="resetBtn">🗑 RESET PROGRESS</button>
+      <button class="btn ghost" data-go="menu">◀ BACK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   CHIKU — DINO TRIVIA
+     [0] COMPAT   viewport / zoom / error surface
+     [1] UTIL
+     [2] AUDIO    synthesised SFX + per-species roars
+     [3] SAVE
+     [4] DATA     dinosaur roster + Jurassic-age fun facts
+     [5] ART      procedural dinosaur renderer (no image files)
+     [6] QUESTIONS generators, one per question type
+     [7] LEVELS   difficulty curve
+     [8] GAME     quiz flow
+     [9] UI       screens
+   ========================================================================== */
+
+/* ================= [0] COMPAT ================= */
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HAS_TOUCH=('ontouchstart'in window)||navigator.maxTouchPoints>0;
+let FATAL=false;
+function showFatal(m){
+  if(FATAL)return; FATAL=true;
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#241a10;'+
+    'color:#f6ecd8;font:14px/1.6 system-ui;padding:26px;overflow:auto';
+  d.innerHTML='<div style="font-size:34px">🦕💤</div><h2 style="color:#f5b731">Could not start</h2>'+
+    '<pre style="white-space:pre-wrap;word-break:break-word;background:#160f08;padding:12px;'+
+    'border-radius:10px;font-size:12px">'+String(m).replace(/[<>&]/g,'')+'</pre>';
+  document.body.appendChild(d);
+}
+addEventListener('error',e=>showFatal((e.message||'Error')+' ('+(e.lineno||'?')+')'));
+addEventListener('unhandledrejection',e=>showFatal('Promise: '+((e.reason&&e.reason.message)||e.reason)));
+function fitViewport(){
+  // If the viewport reports nothing usable (some embedded frames do this on the
+  // first tick) leave the CSS 100%/100dvh rules alone rather than pinning the
+  // app to 0px, which would blank the whole page.
+  const h=(window.visualViewport&&visualViewport.height)||innerHeight||0;
+  const w=innerWidth||0;
+  const a=document.getElementById('app');
+  if(!a||h<80||w<80)return;
+  a.style.height=h+'px'; a.style.width=w+'px';
+}
+addEventListener('resize',fitViewport);
+addEventListener('orientationchange',()=>setTimeout(fitViewport,300));
+if(window.visualViewport){visualViewport.addEventListener('resize',fitViewport)}
+['gesturestart','gesturechange','gestureend'].forEach(ev=>
+  document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+/* NOTE: there used to be a global touchend preventDefault here to stop
+   double-tap zoom. It was cancelling the synthetic click that follows every
+   touchend, so on a phone the menus and answer buttons simply stopped
+   responding — the screen looked frozen. Zoom is already handled by the
+   viewport meta tag and by touch-action:manipulation on each control, so the
+   handler is gone. Only genuine multi-finger pinches are blocked, and never
+   on an element the child is trying to press.                              */
+document.addEventListener('touchmove',e=>{
+  if(e.touches&&e.touches.length>1)e.preventDefault();
+},{passive:false});
+
+/* ================= [1] UTIL ================= */
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a=1,b=0)=>b+Math.random()*(a-b);
+const pick=a=>a[(Math.random()*a.length)|0];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function sample(a,n){return shuffle(a).slice(0,n)}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
+  g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+/* ================= [2] AUDIO ================= */
+const A={
+  ctx:null,master:null,music:null,ready:false,unlocked:false,
+  init(){ if(this.ready)return;
+    try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+      this.ctx=new AC();
+      this.master=this.ctx.createGain(); this.master.gain.value=.75; this.master.connect(this.ctx.destination);
+      this.music=this.ctx.createGain(); this.music.gain.value=.14; this.music.connect(this.master);
+      this.ready=true; this.pad();
+    }catch(e){} },
+  resume(){ if(!this.ctx)return;
+    if(this.ctx.state==='suspended'){try{this.ctx.resume()}catch(e){}}
+    if(this.unlocked)return;
+    try{ const b=this.ctx.createBuffer(1,1,22050),s=this.ctx.createBufferSource();
+      s.buffer=b; s.connect(this.ctx.destination); s.start?s.start(0):s.noteOn(0); this.unlocked=true }catch(e){} },
+  tone(f,dur,type='sine',vol=.2,f2=null,delay=0){
+    if(!this.ready||!S.d.set.sfx||!isFinite(f)||f<=0)return;
+    try{
+    const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t);
+    if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.014);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+.05);
+    }catch(e){}
+  },
+  noise(dur,vol=.2,freq=800,q=1,delay=0){
+    if(!this.ready||!S.d.set.sfx||!(dur>0))return;
+    try{
+    const c=this.ctx,t=c.currentTime+delay,n=Math.max(1,Math.floor(c.sampleRate*dur));
+    const b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    const s=c.createBufferSource(); s.buffer=b;
+    const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=q;
+    const g=c.createGain(); g.gain.value=vol;
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t);
+    }catch(e){}
+  },
+  tap(){ this.tone(600,.06,'triangle',.13) },
+  right(){ [660,880,1100,1320].forEach((f,i)=>this.tone(f,.26,'triangle',.16,null,i*.075)) },
+  wrong(){ this.tone(300,.2,'square',.15,180); this.tone(200,.26,'square',.13,120,.13) },
+  star(){ [784,1046,1318,1568].forEach((f,i)=>this.tone(f,.34,'sine',.15,null,i*.1)) },
+  page(){ this.noise(.16,.1,1600,1.4) },
+  /* Each species gets a recognisable voice: big + heavy = low sawtooth growl,
+     small + quick = high chirpy yelps, sail-backs = a hiss, flyers = a screech. */
+  roar(id){
+    if(!this.ready||!S.d.set.sfx)return;
+    const D=DINOS.find(d=>d.id===id); if(!D)return;
+    const v=D.voice;
+    if(v.type==='growl'){
+      this.noise(v.len,.26,v.f*2.2,.6); this.tone(v.f,v.len,'sawtooth',.24,v.f*.4);
+      this.tone(v.f*.62,v.len*1.15,'sine',.2,v.f*.34,.05);
+    } else if(v.type==='chirp'){
+      for(let i=0;i<v.n;i++)this.tone(v.f*(1+i*.09),.1,'square',.15,v.f*1.7,i*.14);
+      this.noise(.09,.08,2400,1.6,.02);
+    } else if(v.type==='honk'){
+      this.tone(v.f,v.len,'triangle',.26,v.f*1.28);
+      this.tone(v.f*1.5,v.len*.8,'sine',.15,v.f*1.9,.06);
+      this.tone(v.f*.75,v.len,'sine',.14,v.f,.02);
+    } else if(v.type==='rumble'){
+      this.tone(v.f,v.len,'sine',.3,v.f*.72); this.tone(v.f*1.5,v.len*.7,'triangle',.12,v.f*1.1,.08);
+      this.noise(v.len*.8,.12,140,.5);
+    } else if(v.type==='hiss'){
+      this.noise(v.len,.3,v.f*6,1.1); this.tone(v.f,v.len*.7,'sawtooth',.13,v.f*.6,.06);
+    } else if(v.type==='screech'){
+      this.tone(v.f,.3,'sawtooth',.18,v.f*2.1); this.tone(v.f*1.8,.24,'square',.11,v.f*3,.08);
+      this.noise(.2,.1,3000,2,.02);
+    }
+  },
+  pad(){ if(!this.ready)return;
+    const c=this.ctx;
+    [98,146.8,196,293.7].forEach((f,i)=>{
+      const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+      o.type=i%2?'sine':'triangle'; o.frequency.value=f; g.gain.value=.05/(i+1);
+      l.frequency.value=.04+i*.02; lg.gain.value=.028/(i+1);
+      l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(this.music);
+      o.start(); l.start();
+    });
+  },
+  setMusic(on){ if(this.music)this.music.gain.value=on?.14:0 }
+};
+
+/* ================= [3] SAVE ================= */
+const DEF={score:0,unlocked:1,stars:{},best:{},dex:[],facts:[],aw:{},
+  tot:{correct:0,streakBest:0,played:0,sound:0,compare:0},
+  set:{sfx:true,music:true,timer:true,vibr:true}};
+const S={
+  d:JSON.parse(JSON.stringify(DEF)),mem:null,
+  has(){return typeof window!=='undefined'&&window.storage&&typeof window.storage.get==='function'},
+  async load(){
+    if(!this.has()){ if(this.mem)this.d=this.mem; return }
+    try{ const r=await window.storage.get('chiku:trivia');
+      if(r&&r.value){ const p=JSON.parse(r.value);
+        this.d=Object.assign({},DEF,p);
+        this.d.set=Object.assign({},DEF.set,p.set);
+        this.d.tot=Object.assign({},DEF.tot,p.tot);
+      } }catch(e){}
+  },
+  async save(){ this.mem=this.d; if(!this.has())return;
+    try{ await window.storage.set('chiku:trivia',JSON.stringify(this.d)) }catch(e){} },
+  async wipe(){ this.d=JSON.parse(JSON.stringify(DEF)); this.mem=null;
+    if(!this.has())return; try{ await window.storage.delete('chiku:trivia') }catch(e){} }
+};
+
+/* ================= [4] DATA =================
+   Every number below is a commonly cited, kid-level figure. Where scientists
+   disagree (Spinosaurus length, raptor speed) the mainstream value is used and
+   the fun facts never state anything as settled that isn't.                    */
+const DINOS=[
+ {id:'trex',name:'T-Rex',full:'Tyrannosaurus rex',emoji:'🦖',
+  diet:'meat',len:12,speed:25,weight:8000,era:'Cretaceous',
+  col:'#5fa85c',col2:'#2f6b3a',build:'biped',head:30,neck:18,tail:66,teeth:true,
+  special:'Huge head and tiny arms',
+  fact:'Its teeth were as long as a banana!',
+  voice:{type:'growl',f:96,len:.75}},
+
+ {id:'trike',name:'Triceratops',full:'Triceratops horridus',emoji:'🦏',
+  diet:'plants',len:9,speed:22,weight:9000,era:'Cretaceous',
+  col:'#c98a5e',col2:'#8a5330',build:'quad',head:22,neck:16,tail:44,frill:true,
+  special:'Three horns and a big neck frill',
+  fact:'Its head alone was longer than a bicycle.',
+  voice:{type:'honk',f:150,len:.5}},
+
+ {id:'stego',name:'Stegosaurus',full:'Stegosaurus stenops',emoji:'🦎',
+  diet:'plants',len:9,speed:8,weight:5000,era:'Jurassic',
+  col:'#7b93cf',col2:'#3f568f',build:'quad',head:13,neck:22,tail:58,plates:true,spikes:true,
+  special:'Bony plates along its back',
+  fact:'Its brain was only about the size of a plum.',
+  voice:{type:'rumble',f:104,len:.65}},
+
+ {id:'brach',name:'Brachiosaurus',full:'Brachiosaurus altithorax',emoji:'🦕',
+  diet:'plants',len:22,speed:16,weight:35000,era:'Jurassic',
+  col:'#a08fc4',col2:'#5f4e85',build:'quad',head:14,neck:88,tail:60,
+  special:'A neck like a giraffe, only bigger',
+  fact:'It could peek into a four-storey window.',
+  voice:{type:'rumble',f:72,len:.95}},
+
+ {id:'raptor',name:'Velociraptor',full:'Velociraptor mongoliensis',emoji:'🪶',
+  diet:'meat',len:2,speed:40,weight:15,era:'Cretaceous',
+  col:'#d96a5a',col2:'#8f3729',build:'biped',head:15,neck:18,tail:48,teeth:true,feathers:true,
+  special:'Feathers and one big curved claw',
+  fact:'It was only about the size of a turkey.',
+  voice:{type:'chirp',f:720,len:.4,n:4}},
+
+ {id:'anky',name:'Ankylosaurus',full:'Ankylosaurus magniventris',emoji:'🛡',
+  diet:'plants',len:8,speed:10,weight:6000,era:'Cretaceous',
+  col:'#8fa08a',col2:'#55654f',build:'quad',head:15,neck:14,tail:50,club:true,armour:true,
+  special:'A heavy club on the end of its tail',
+  fact:'Even its eyelids had bony armour.',
+  voice:{type:'rumble',f:118,len:.6}},
+
+ {id:'spino',name:'Spinosaurus',full:'Spinosaurus aegyptiacus',emoji:'🐊',
+  diet:'fish',len:15,speed:20,weight:7500,era:'Cretaceous',
+  col:'#4f8fa8',col2:'#2a5b70',build:'biped',head:34,neck:24,tail:70,sail:true,teeth:true,
+  special:'A tall sail on its back',
+  fact:'It loved water and mostly ate fish.',
+  voice:{type:'hiss',f:150,len:.8}},
+
+ {id:'para',name:'Parasaurolophus',full:'Parasaurolophus walkeri',emoji:'🎺',
+  diet:'plants',len:10,speed:24,weight:2500,era:'Cretaceous',
+  col:'#63c2a8',col2:'#2f7f6a',build:'quad',head:17,neck:32,tail:54,crest:true,
+  special:'A long trumpet crest on its head',
+  fact:'Its crest worked like a trumpet to call friends.',
+  voice:{type:'honk',f:220,len:.8}},
+
+ {id:'diplo',name:'Diplodocus',full:'Diplodocus longus',emoji:'〰️',
+  diet:'plants',len:26,speed:14,weight:14000,era:'Jurassic',
+  col:'#b98f5e',col2:'#7a5a33',build:'quad',head:12,neck:66,tail:92,
+  special:'The longest whip-like tail',
+  fact:'Its tail could crack like a giant whip.',
+  voice:{type:'rumble',f:80,len:1}},
+
+ {id:'allo',name:'Allosaurus',full:'Allosaurus fragilis',emoji:'🦴',
+  diet:'meat',len:9,speed:30,weight:2000,era:'Jurassic',
+  col:'#d2a34a',col2:'#8f6a1e',build:'biped',head:24,neck:18,tail:56,teeth:true,brow:true,
+  special:'Bony bumps above its eyes',
+  fact:'It was the big hunter of the Jurassic, before T-Rex existed.',
+  voice:{type:'growl',f:130,len:.6}},
+
+ {id:'ptera',name:'Pteranodon',full:'Pteranodon longiceps',emoji:'🕊',
+  diet:'fish',len:6,speed:80,weight:25,era:'Cretaceous',
+  col:'#c8b89a',col2:'#8a7a5c',build:'flyer',head:30,neck:20,tail:10,wings:true,crest2:true,
+  special:'Huge wings — it could fly!',
+  fact:'It is not actually a dinosaur — it is a flying reptile.',
+  voice:{type:'screech',f:640,len:.35}}
+];
+const byId=id=>DINOS.find(d=>d.id===id);
+const DIET_LABEL={plants:'Plants',meat:'Meat',fish:'Fish'};
+
+const FACTS=[
+ {i:'🌍',t:'Dinosaurs ruled the Earth for about <b>165 million years</b>. Humans have been here for only about 300,000 — that is a tiny blink in comparison.'},
+ {i:'⏳',t:'The Age of Dinosaurs had three parts: <b>Triassic</b>, then <b>Jurassic</b>, then <b>Cretaceous</b>. Stegosaurus lived in the Jurassic, but T-Rex only appeared much later.'},
+ {i:'🦖',t:'<b>T-Rex lived closer in time to us</b> than to Stegosaurus! About 80 million years separated the two dinosaurs.'},
+ {i:'🐦',t:'Birds are living dinosaurs. The pigeon on your window is a <b>very distant cousin of T-Rex</b>.'},
+ {i:'🪶',t:'Many dinosaurs had <b>feathers</b>, not scales. Velociraptor was covered in them, a bit like a strange eagle.'},
+ {i:'🥚',t:'All dinosaurs hatched from <b>eggs</b>. The biggest dinosaur eggs found are about the size of a football.'},
+ {i:'🌿',t:'Most dinosaurs were <b>plant eaters</b>. The giant long-necks had to munch for almost the whole day to stay full.'},
+ {i:'🪨',t:'Some big dinosaurs swallowed <b>stones</b> on purpose. The stones sat in the stomach and helped grind up tough plants.'},
+ {i:'🦴',t:'A fossil forms when bone slowly turns to <b>stone</b> over millions of years. That is why dinosaur bones are so heavy.'},
+ {i:'🌋',t:'About <b>66 million years ago</b> a giant asteroid struck the Earth. Dust blocked the sunlight and most dinosaurs disappeared.'},
+ {i:'🐊',t:'Not everything big was a dinosaur. <b>Pteranodon flew</b> and <b>Mosasaurus swam</b> — both were reptiles, but neither was a dinosaur.'},
+ {i:'👣',t:'Scientists learn how fast a dinosaur walked by measuring the <b>gap between its footprints</b>, just like tracking an animal in mud.'},
+ {i:'🔬',t:'Nobody has ever seen a living dinosaur. Everything we know comes from <b>bones, eggs, footprints and poo</b> turned to stone.'},
+ {i:'💩',t:'Fossilised dinosaur poo has a name: <b>coprolite</b>. Scientists break it open to find out what the dinosaur ate.'},
+ {i:'🇮🇳',t:'India had dinosaurs too! <b>Rajasaurus</b> was a horned meat-eater found in <b>Gujarat</b>, and huge nesting sites were found in Madhya Pradesh.'},
+ {i:'📏',t:'The longest dinosaurs, like Diplodocus, were longer than a <b>basketball court</b> — but much of that was neck and tail.'}
+];
+
+/* ================= [5] ART ================= */
+/* One renderer, driven by the flags in DINOS. Scaled so every species fills a
+   similar box, otherwise Diplodocus would be a smudge and Velociraptor a wall. */
+function drawDino(g,D,t,opt){
+  opt=opt||{};
+  const face=opt.face||1, mystery=opt.mystery;
+  const A=mystery?'#2c2418':D.col, C=mystery?'#1a150e':D.col2;
+  const walk=Math.sin(t*3.1)*.55, breathe=Math.sin(t*1.8)*1.5;
+  const bob=Math.abs(Math.sin(t*3.1))*2.2;
+  g.save(); g.scale(face,1); g.translate(0,-bob);
+
+  if(D.build==='flyer'){ drawFlyer(g,D,t,A,C,mystery); g.restore(); return }
+  const quad=D.build==='quad';
+
+  // shadow
+  g.save(); g.translate(0,bob+6); g.globalAlpha=.28; g.fillStyle='#000';
+  g.beginPath(); g.ellipse(0,0,54,13,0,0,TAU); g.fill(); g.restore();
+
+  // ---- tail ----
+  const tl=D.tail;
+  g.save(); g.translate(-26,-46);
+  g.fillStyle=A; g.beginPath(); g.moveTo(4,-13);
+  g.quadraticCurveTo(-tl*.55,-16+walk*7,-tl,-4+walk*17);
+  g.quadraticCurveTo(-tl*.55,2+walk*7,4,12); g.closePath(); g.fill();
+  g.strokeStyle=C; g.lineWidth=2.5; g.stroke();
+  if(D.club){ g.fillStyle=C; g.beginPath(); g.ellipse(-tl-6,-4+walk*17,14,13,0,0,TAU); g.fill();
+    g.fillStyle=A; g.beginPath(); g.ellipse(-tl-9,-8+walk*17,6,5,0,0,TAU); g.fill(); }
+  if(D.spikes){ g.fillStyle='#efe6cf';
+    for(let i=0;i<4;i++){ const sx=-tl+8+i*7, sy=-6+walk*15;
+      g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx-4,sy-16-i); g.lineTo(sx+4,sy-3); g.closePath(); g.fill(); } }
+  g.restore();
+
+  // ---- back legs ----
+  if(quad)leg(g,-16,-30,-walk,A,C);
+  leg(g,-2,-30,walk,A,C);
+
+  // ---- sail (behind body) ----
+  if(D.sail){ g.fillStyle=C; g.beginPath(); g.moveTo(-26,-58);
+    g.quadraticCurveTo(-8,-124,14,-122); g.quadraticCurveTo(34,-118,40,-56);
+    g.closePath(); g.fill();
+    g.fillStyle=A; g.globalAlpha=.45; g.beginPath(); g.moveTo(-20,-60);
+    g.quadraticCurveTo(-4,-112,14,-110); g.quadraticCurveTo(30,-106,34,-58);
+    g.closePath(); g.fill(); g.globalAlpha=1;
+    g.strokeStyle=C; g.lineWidth=2;
+    for(let i=0;i<5;i++){ const x=-18+i*13; g.beginPath(); g.moveTo(x,-60);
+      g.lineTo(x+4,-108+Math.abs(i-2)*11); g.stroke(); } }
+
+  // ---- body ----
+  g.fillStyle=A; g.beginPath(); g.ellipse(2,-46+breathe,42,31,0,0,TAU); g.fill();
+  g.strokeStyle=C; g.lineWidth=3; g.stroke();
+  g.fillStyle='rgba(255,255,255,.2)'; g.beginPath(); g.ellipse(5,-37+breathe,29,18,0,0,TAU); g.fill();
+  if(D.armour){ g.fillStyle=C;
+    for(let r=0;r<2;r++)for(let i=0;i<5;i++){ g.beginPath();
+      g.ellipse(-26+i*13,-64+r*13+breathe+Math.abs(i-2)*2,5,3.4,0,0,TAU); g.fill() } }
+  if(D.feathers){ g.fillStyle=C;
+    for(let i=0;i<7;i++){ const fx=-24+i*9; g.beginPath(); g.moveTo(fx,-72+breathe);
+      g.quadraticCurveTo(fx-6,-88+breathe,fx+3,-92+breathe);
+      g.quadraticCurveTo(fx+5,-80+breathe,fx+7,-70+breathe); g.closePath(); g.fill() } }
+  if(D.plates){ g.fillStyle='#efe6cf'; g.strokeStyle=C; g.lineWidth=2;
+    for(let i=0;i<6;i++){ const px=-30+i*13, h=13+Math.max(0,(2.5-Math.abs(i-2.5))*9);
+      g.beginPath(); g.moveTo(px-9,-70+breathe); g.quadraticCurveTo(px,-70-h+breathe,px+9,-70+breathe);
+      g.closePath(); g.fill(); g.stroke(); } }
+
+  // ---- front legs ----
+  if(quad)leg(g,18,-30,-walk*.85,A,C, D.id==='brach'?1.25:1);
+  leg(g,28,-30,walk*.85,A,C, D.id==='brach'?1.25:1);
+  if(!quad){ // tiny arms
+    g.strokeStyle=C; g.lineWidth=6; g.lineCap='round';
+    g.beginPath(); g.moveTo(28,-48+breathe); g.lineTo(40,-38+walk*3); g.stroke();
+    g.strokeStyle=A; g.lineWidth=3.5; g.stroke(); }
+
+  // ---- neck + head ----
+  const nk=D.neck, hx=26+nk*.5, hy=-56-nk*.72;
+  g.strokeStyle=A; g.lineWidth=quad&&nk>40?19:16; g.lineCap='round';
+  g.beginPath(); g.moveTo(20,-50+breathe); g.quadraticCurveTo(hx*.72,hy*.8,hx,hy); g.stroke();
+  g.strokeStyle=C; g.lineWidth=2;
+  g.beginPath(); g.moveTo(20,-50+breathe); g.quadraticCurveTo(hx*.72,hy*.8,hx,hy); g.stroke();
+
+  g.save(); g.translate(hx,hy+Math.sin(t*2)*1.5);
+  const H=D.head;
+  if(D.frill){ g.fillStyle=C; g.beginPath(); g.ellipse(-6,-4,24,25,0,0,TAU); g.fill();
+    g.fillStyle=A; g.beginPath(); g.ellipse(-6,-4,18,19,0,0,TAU); g.fill();
+    g.fillStyle=C; for(let i=0;i<5;i++){ const a=-1.6+i*.7;
+      g.beginPath(); g.ellipse(-6+Math.cos(a)*23,-4+Math.sin(a)*24,3.5,3.5,0,0,TAU); g.fill() } }
+  if(D.crest){ g.fillStyle=C; g.beginPath(); g.moveTo(-2,-8);
+    g.quadraticCurveTo(-34,-30,-44,-8); g.quadraticCurveTo(-26,-4,-4,4); g.closePath(); g.fill();
+    g.fillStyle=A; g.globalAlpha=.5; g.beginPath(); g.moveTo(-4,-8);
+    g.quadraticCurveTo(-30,-25,-38,-9); g.quadraticCurveTo(-24,-6,-6,1); g.closePath(); g.fill(); g.globalAlpha=1 }
+  // skull
+  g.fillStyle=A; g.beginPath(); g.ellipse(0,0,H*.62,H*.5,0,0,TAU); g.fill();
+  g.strokeStyle=C; g.lineWidth=2.5; g.stroke();
+  // snout
+  g.fillStyle=A; g.beginPath();
+  g.moveTo(H*.1,-H*.42); g.quadraticCurveTo(H*1.15,-H*.44,H*1.2,-H*.02);
+  g.quadraticCurveTo(H*1.1,H*.3,H*.1,H*.4); g.closePath(); g.fill(); g.stroke();
+  if(D.teeth){ g.fillStyle='#fffdf0';
+    for(let i=0;i<5;i++){ const tx=H*.3+i*H*.17;
+      g.beginPath(); g.moveTo(tx,H*.26); g.lineTo(tx+H*.07,H*.26); g.lineTo(tx+H*.035,H*.5); g.closePath(); g.fill() } }
+  if(D.frill){ g.fillStyle='#fffdf0'; // horns
+    g.beginPath(); g.moveTo(4,-12); g.lineTo(30,-28); g.lineTo(9,-3); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(2,-14); g.lineTo(18,-34); g.lineTo(-4,-10); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(H*1.0,2); g.lineTo(H*1.25,-6); g.lineTo(H*.95,8); g.closePath(); g.fill(); }
+  if(D.brow){ g.fillStyle=C; g.beginPath(); g.ellipse(H*.16,-H*.44,H*.16,H*.1,0,0,TAU); g.fill() }
+  // eye
+  g.fillStyle='#fff'; const blink=Math.sin(t*.8)>.96?.12:1;
+  g.beginPath(); g.ellipse(H*.06,-H*.14,H*.19,H*.19*blink,0,0,TAU); g.fill();
+  if(blink>.4){ g.fillStyle='#20140c';
+    g.beginPath(); g.ellipse(H*.12,-H*.14,H*.1,H*.11,0,0,TAU); g.fill();
+    g.fillStyle='#fff'; g.globalAlpha=.85; g.beginPath(); g.arc(H*.16,-H*.19,H*.04,0,TAU); g.fill(); g.globalAlpha=1 }
+  g.fillStyle=C; g.beginPath(); g.ellipse(H*.95,-H*.2,2.4,1.8,0,0,TAU); g.fill();
+  g.restore();
+
+  if(mystery){ g.restore(); return }
+  g.restore();
+}
+function drawFlyer(g,D,t,A,C){
+  const flap=Math.sin(t*2.6);
+  g.save(); g.translate(0,-46);
+  g.save(); g.translate(0,52); g.globalAlpha=.2; g.fillStyle='#000';
+  g.beginPath(); g.ellipse(0,0,40,10,0,0,TAU); g.fill(); g.restore();
+  // wings
+  [-1,1].forEach(s=>{
+    g.save(); g.scale(1,1); g.beginPath();
+    g.moveTo(0,0);
+    g.quadraticCurveTo(s*60,-30-flap*26,s*112,-6-flap*34);
+    g.quadraticCurveTo(s*66,18-flap*10,0,20);
+    g.closePath();
+    g.fillStyle=C; g.fill();
+    g.strokeStyle=A; g.lineWidth=3; g.stroke();
+    g.strokeStyle='rgba(0,0,0,.2)'; g.lineWidth=2;
+    for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(0,4);
+      g.quadraticCurveTo(s*45,-6-flap*14,s*(30+i*26),4-flap*(8+i*6)); g.stroke() }
+    g.restore();
+  });
+  // body
+  g.fillStyle=A; g.beginPath(); g.ellipse(0,4,20,26,0,0,TAU); g.fill();
+  g.strokeStyle=C; g.lineWidth=2.5; g.stroke();
+  // legs
+  g.strokeStyle=C; g.lineWidth=5; g.lineCap='round';
+  g.beginPath(); g.moveTo(-6,26); g.lineTo(-12,44); g.moveTo(6,26); g.lineTo(12,44); g.stroke();
+  // head + long beak + back crest
+  g.save(); g.translate(0,-24);
+  g.fillStyle=C; g.beginPath(); g.moveTo(-2,-4); g.quadraticCurveTo(-40,-22,-52,-2);
+  g.quadraticCurveTo(-28,0,-4,6); g.closePath(); g.fill();
+  g.fillStyle=A; g.beginPath(); g.ellipse(0,0,16,13,0,0,TAU); g.fill();
+  g.strokeStyle=C; g.lineWidth=2; g.stroke();
+  g.fillStyle=A; g.beginPath(); g.moveTo(8,-6); g.quadraticCurveTo(52,0,8,10); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle='#fff'; g.beginPath(); g.arc(4,-3,4.4,0,TAU); g.fill();
+  g.fillStyle='#20140c'; g.beginPath(); g.arc(5.6,-3,2.4,0,TAU); g.fill();
+  g.restore();
+  g.restore();
+}
+function leg(g,hx,hy,ph,col,dark,sc){
+  sc=sc||1;
+  const kx=hx+ph*8,ky=hy+20*sc, fx=hx+ph*15,fy=hy+38*sc;
+  g.strokeStyle=dark; g.lineWidth=15*sc; g.lineCap='round';
+  g.beginPath(); g.moveTo(hx,hy); g.lineTo(kx,ky); g.lineTo(fx,fy); g.stroke();
+  g.strokeStyle=col; g.lineWidth=10*sc; g.stroke();
+  g.fillStyle=dark; g.beginPath(); g.ellipse(fx+4,fy+2,11*sc,5*sc,0,0,TAU); g.fill();
+}
+/* Fit any species neatly inside a box of the given width/height. */
+let ART_OFF=false;
+/* Probe the canvas once. If drawing genuinely does not work in this browser we
+   fall back to a large emoji and the dinosaur's name, so the quiz stays
+   playable instead of presenting an empty square.                           */
+function probeCanvas(){
+  try{
+    const c=document.createElement('canvas'); c.width=c.height=8;
+    const g=c.getContext('2d'); if(!g)return false;
+    g.fillStyle='#ffffff'; g.fillRect(0,0,8,8);
+    return g.getImageData(0,0,1,1).data[0]===255;
+  }catch(e){ return false }
+}
+function artFallback(host,D){
+  if(!host)return;
+  let el=host.querySelector('.artFB');
+  if(!el){ el=document.createElement('div'); el.className='artFB';
+    el.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;display:flex;'+
+      'flex-direction:column;align-items:center;justify-content:center;gap:6px;'+
+      'pointer-events:none;font-family:var(--fd)';
+    host.appendChild(el); }
+  el.innerHTML='<div style="font-size:min(26vw,110px);line-height:1">'+D.emoji+'</div>';
+  el.style.display='flex';
+}
+function paintDino(cv,D,t,opt){
+  opt=opt||{};
+  if(!cv||ART_OFF||!cv.getContext)return;
+  const host=cv.parentNode&&cv.parentNode.querySelector?cv.parentNode.querySelector('.artFB'):null;
+  if(host)host.style.display='none';
+  const g=cv.getContext('2d'); if(!g)return;
+  const d=Math.min(2,devicePixelRatio||1);
+  // Measure the PARENT box, never the canvas itself. Measuring the canvas makes
+  // its own attributes feed back into its layout size and it grows without limit.
+  const box=cv.parentNode&&cv.parentNode.getBoundingClientRect
+            ?cv.parentNode.getBoundingClientRect():null;
+  let w=cv.clientWidth,h=cv.clientHeight;
+  if(box&&box.width>4){ w=Math.min(w||box.width,box.width); h=Math.min(h||box.height,box.height) }
+  if(!(w>4&&h>4))return;                       // nothing to draw into yet
+  if(cv.width!==Math.round(w*d)){
+    cv.width=Math.round(w*d); cv.height=Math.round(h*d);
+    cv.style.width=w+'px'; cv.style.height=h+'px';   // pin it — breaks the feedback loop
+  }
+  g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h);
+  // natural drawing box is about 260 x 190 around the origin at the feet
+  const span=D.build==='flyer'?250:(120+D.tail+D.neck*.55+D.head);
+  const tall=D.build==='flyer'?150:(110+D.neck*.75+(D.sail?40:0)+(D.plates?18:0));
+  const sc=Math.min(w/(span*1.12),h/(tall*1.14))*(opt.zoom||1);
+  g.save(); g.translate(w*.5+(D.build==='flyer'?0:span*.06*sc),h*(D.build==='flyer'?.52:.92));
+  g.scale(sc,sc);
+  drawDino(g,D,t,opt);
+  g.restore();
+}
+
+/* ================= [6] QUESTIONS ================= */
+/* Every generator returns:
+     {kind, prompt, badge, dino, options[{label,dino,correct}], why}
+   Distractor "closeness" is driven by `hard`, which rises with the level —
+   that is the whole difficulty curve in one variable.                        */
+const QGEN={
+  /* ---- who am I? ---- */
+  identify(hard){
+    const d=pick(DINOS);
+    let pool=DINOS.filter(x=>x.id!==d.id);
+    if(hard>=2){ // prefer look-alikes: same build, then similar size
+      const same=pool.filter(x=>x.build===d.build);
+      if(same.length>=3)pool=same;
+    }
+    const wrong=sample(pool,3);
+    return {kind:'identify',badge:'Who am I?',prompt:'Which dinosaur is this?',
+      dino:d, options:shuffle([d,...wrong]).map(x=>({label:x.name,correct:x.id===d.id})),
+      why:d.name+' — '+d.special.toLowerCase()+'.'};
+  },
+  /* ---- what did it eat? ---- */
+  diet(hard){
+    const d=pick(DINOS);
+    const all=['Plants','Meat','Fish','Insects'];
+    const right=DIET_LABEL[d.diet];
+    const wrong=sample(all.filter(x=>x!==right),3);
+    return {kind:'diet',badge:'Dinner time',prompt:'What did '+d.name+' eat?',
+      dino:d, options:shuffle([right,...wrong]).map(x=>({label:x,correct:x===right})),
+      why:d.name+' ate '+right.toLowerCase()+'. '+d.fact};
+  },
+  /* ---- how long was it? ---- */
+  size(hard){
+    const d=pick(DINOS);
+    const right=d.len+' m';
+    const set=new Set([right]); const spread=hard>=3?[1.4,.6,2.1]:[3,.25,6];
+    spread.forEach(m=>{ const v=Math.max(1,Math.round(d.len*m)); if(v!==d.len)set.add(v+' m') });
+    let i=2; while(set.size<4){ set.add(Math.max(1,Math.round(d.len*(1+i)))+' m'); i++ }
+    return {kind:'size',badge:'How big?',prompt:'How long was '+d.name+'?',
+      dino:d, options:shuffle([...set]).slice(0,4).map(x=>({label:x,correct:x===right})),
+      why:d.name+' was about '+d.len+' metres long — '+
+          (d.len>=20?'longer than a school bus and a car together!':
+           d.len>=8?'about as long as a car and a half.':'small enough to share your room.')};
+  },
+  /* ---- what was special? ---- */
+  special(hard){
+    const d=pick(DINOS);
+    const wrong=sample(DINOS.filter(x=>x.id!==d.id),3);
+    return {kind:'special',badge:'Spot the feature',prompt:'Which dinosaur had '+
+        d.special.charAt(0).toLowerCase()+d.special.slice(1)+'?',
+      dino:null, options:shuffle([d,...wrong]).map(x=>({label:x.name,dino:x,correct:x.id===d.id})),
+      showOptionArt:true, why:d.name+' had '+d.special.toLowerCase()+'. '+d.fact};
+  },
+  /* ---- which one is biggest / fastest? ---- */
+  compare(hard){
+    const modes=[
+      {q:'Which one is the LONGEST?',key:'len',big:true,unit:'m long'},
+      {q:'Which one is the SHORTEST?',key:'len',big:false,unit:'m long'},
+      {q:'Which one is the FASTEST?',key:'speed',big:true,unit:'km/h'},
+      {q:'Which one is the HEAVIEST?',key:'weight',big:true,unit:'kg'}
+    ];
+    const m=pick(modes);
+    /* Several species share a length (Triceratops, Stegosaurus and Allosaurus
+       are all 9 m). If two of them end up in the same question there are two
+       equally right answers, so pick one species per distinct value.          */
+    const groups={};
+    DINOS.forEach(d=>{ const v=d[m.key]; (groups[v]=groups[v]||[]).push(d) });
+    const unique=Object.keys(groups).map(k=>pick(groups[k]));
+    let four;
+    if(hard<3){
+      // easy levels: the winner should stand out clearly from the other three
+      const sorted=unique.slice().sort((a,b)=>b[m.key]-a[m.key]);
+      const target=m.big?sorted[0]:sorted[sorted.length-1];
+      const gap=unique.filter(x=>x.id!==target.id&&(m.big
+        ? x[m.key]<target[m.key]*.55 : x[m.key]>target[m.key]*2.2));
+      four=gap.length>=3?shuffle([target,...sample(gap,3)]):shuffle(sample(unique,4));
+    } else four=shuffle(sample(unique,4));
+
+    const vals=four.map(x=>x[m.key]);
+    const best=m.big?Math.max(...vals):Math.min(...vals);
+    const win=four.find(x=>x[m.key]===best);
+    const val=m.key==='weight'?(win.weight>=1000?(win.weight/1000)+' tonnes':win.weight+' kg')
+             :win[m.key]+' '+m.unit;
+    return {kind:'compare',badge:'Compare them',prompt:m.q,dino:null,
+      options:four.map(x=>({label:x.name,dino:x,correct:x.id===win.id})),
+      showOptionArt:true, why:win.name+' wins — about '+val+'.'};
+  },
+  /* ---- guess the sound ---- */
+  sound(hard){
+    const d=pick(DINOS);
+    const others=DINOS.filter(x=>x.id!==d.id);
+    let wrong;
+    if(hard>=3){
+      // Hard levels prefer look-alike voices, but the pool must stay unique or
+      // the same name can appear twice and the question becomes unanswerable.
+      const same=shuffle(others.filter(x=>x.voice.type===d.voice.type));
+      const rest=shuffle(others.filter(x=>x.voice.type!==d.voice.type));
+      wrong=same.concat(rest).slice(0,3);
+    } else wrong=sample(others,3);
+    return {kind:'sound',badge:'Listen carefully',prompt:'Who made that sound?',
+      dino:d, hideArt:true,
+      options:shuffle([d,...wrong]).map(x=>({label:x.name,correct:x.id===d.id})),
+      why:'That was '+d.name+'. '+d.fact};
+  }
+};
+
+/* ================= [7] LEVELS ================= */
+/* Difficulty is three dials: which question types appear, how close the wrong
+   answers are (`hard`), and whether the clock runs. Nothing else changes.     */
+const LEVELS=[
+ {n:1, name:'First Look',  icon:'🥚', types:['identify'],                          hard:1, timer:0},
+ {n:2, name:'Big & Small', icon:'📏', types:['identify','compare'],                hard:1, timer:0},
+ {n:3, name:'Dinner Time', icon:'🥗', types:['identify','diet','compare'],         hard:1, timer:0},
+ {n:4, name:'Spot It',     icon:'🔎', types:['identify','diet','special'],         hard:2, timer:0},
+ {n:5, name:'Jungle Ears', icon:'🔊', types:['identify','sound','diet'],           hard:2, timer:0},
+ {n:6, name:'Measure Up',  icon:'📐', types:['size','compare','identify'],         hard:2, timer:20},
+ {n:7, name:'Look-alikes', icon:'👀', types:['identify','special','size'],         hard:3, timer:18},
+ {n:8, name:'Echo Cave',   icon:'🕳', types:['sound','identify','compare'],        hard:3, timer:16},
+ {n:9, name:'Dino Expert', icon:'🎓', types:['identify','diet','size','special','compare'], hard:3, timer:15},
+ {n:10,name:'Dino Master', icon:'👑', types:['identify','diet','size','special','compare','sound'], hard:4, timer:14}
+];
+const QPL=5; // questions per level
+
+/* ================= [8] GAME ================= */
+const G={
+  lv:1,qi:0,qs:[],cur:null,score:0,streak:0,bestStreak:0,hearts:3,correct:0,
+  answered:false,t:0,timeLeft:0,timerOn:false,askedAt:0,raf:null,
+  start(lv){
+    this.lv=lv; const L=LEVELS[lv-1];
+    this.qs=[]; const seen={};
+    for(let i=0;i<QPL;i++){
+      let q,guard=0;
+      do{ const type=L.types[i%L.types.length];
+          q=QGEN[type](L.hard); guard++ }
+      while(guard<14 && q.dino && seen[q.kind+':'+q.dino.id]);
+      if(q.dino)seen[q.kind+':'+q.dino.id]=1;
+      this.qs.push(q);
+    }
+    this.qi=0; this.score=0; this.streak=0; this.bestStreak=0;
+    this.hearts=3; this.correct=0;
+    S.d.tot.played++;
+    UI.show('scQuiz'); this.ask();
+  },
+  ask(){
+    const q=this.qs[this.qi]; this.cur=q; this.answered=false;
+    const L=LEVELS[this.lv-1];
+    document.getElementById('lvChip').textContent='L'+this.lv;
+    document.getElementById('qBadge').textContent=q.badge;
+    document.getElementById('qText').textContent=q.prompt;
+    document.getElementById('prog').style.width=(this.qi/QPL*100)+'%';
+    this.syncTop();
+
+    // stage: dinosaur art, or the sound button
+    const sb=document.getElementById('soundBtn');
+    const cv=document.getElementById('qCanvas');
+    sb.classList.toggle('on',q.kind==='sound');
+    cv.style.opacity=(q.kind==='sound'||!q.dino)?0:1;
+    if(q.kind==='sound')setTimeout(()=>this.playSound(),450);
+
+    // answers
+    const box=document.getElementById('answers'); box.innerHTML='';
+    q.options.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.className='ansBtn'+(q.showOptionArt?' pic':'');
+      if(q.showOptionArt&&o.dino){
+        const c=document.createElement('canvas'); b.appendChild(c);
+        const lab=document.createElement('div');
+        lab.style.cssText='position:absolute;bottom:2px;left:0;right:0;font-size:12px;'+
+          'text-shadow:0 2px 4px #000;pointer-events:none';
+        lab.textContent=o.label; b.appendChild(lab);
+        o._cv=c;
+      } else b.textContent=o.label;
+      b.onclick=()=>this.answer(i,b);
+      o._btn=b; box.appendChild(b);
+    });
+
+    // timer
+    this.timerOn=!!(L.timer&&S.d.set.timer);
+    document.getElementById('timerWrap').classList.toggle('on',this.timerOn);
+    this.timeLeft=L.timer||0; this.askedAt=performance.now();
+    document.getElementById('fb').classList.remove('on','good','bad');
+  },
+  playSound(){
+    if(!this.cur||this.cur.kind!=='sound')return;
+    A.init(); A.resume(); A.roar(this.cur.dino.id);
+    const st=document.getElementById('qStage'), r=document.createElement('div');
+    r.className='ripple';
+    r.style.left='50%'; r.style.top='50%'; r.style.marginLeft='-30px'; r.style.marginTop='-30px';
+    st.appendChild(r); setTimeout(()=>r.remove(),1150);
+  },
+  answer(i,btn){
+    if(this.answered)return; this.answered=true;
+    const q=this.cur, o=q.options[i], ok=o.correct;
+    const secs=(performance.now()-this.askedAt)/1000;
+
+    q.options.forEach((x,j)=>{
+      if(x.correct)x._btn.classList.add('right');
+      else if(j===i)x._btn.classList.add('wrong');
+      else x._btn.classList.add('dim');
+      if(x.correct){const m=document.createElement('div');m.className='mk';m.textContent='✔';x._btn.appendChild(m)}
+      else if(j===i){const m=document.createElement('div');m.className='mk';m.textContent='✘';x._btn.appendChild(m)}
+    });
+
+    let gained=0;
+    if(ok){
+      this.correct++; this.streak++;
+      this.bestStreak=Math.max(this.bestStreak,this.streak);
+      S.d.tot.correct++;
+      if(q.kind==='sound')S.d.tot.sound++;
+      if(q.kind==='compare')S.d.tot.compare++;
+      gained=100+(this.lv-1)*10;
+      if(this.timerOn&&secs<6)gained+=40;              // quick bonus
+      else if(this.timerOn&&secs<10)gained+=20;
+      if(this.streak>=3)gained+=50;                     // streak bonus
+      this.score+=gained;
+      A.right(); this.confetti();
+      if(S.d.set.vibr&&navigator.vibrate)navigator.vibrate(30);
+      // unlock the dinosaur in the book
+      const learn=q.dino||q.options.find(x=>x.correct).dino;
+      if(learn&&S.d.dex.indexOf(learn.id)<0)S.d.dex.push(learn.id);
+    } else {
+      this.streak=0; this.hearts=Math.max(0,this.hearts-1);
+      A.wrong();
+      if(S.d.set.vibr&&navigator.vibrate)navigator.vibrate([40,60,40]);
+      const learn=q.dino||q.options.find(x=>x.correct).dino;
+      if(learn&&S.d.dex.indexOf(learn.id)<0)S.d.dex.push(learn.id);
+    }
+    this.syncTop();
+    S.d.tot.streakBest=Math.max(S.d.tot.streakBest,this.bestStreak);
+
+    const fb=document.getElementById('fb');
+    fb.classList.add('on',ok?'good':'bad');
+    document.getElementById('fbTitle').textContent=ok
+      ? pick(['Correct! 🎉','Well done! 🦴','Yes! ⭐','Brilliant! 🌟'])+(gained?'  +'+gained:'')
+      : 'Good try! 💚';
+    document.getElementById('fbBody').textContent=
+      (ok?'':'The answer was '+q.options.find(x=>x.correct).label+'. ')+q.why;
+    document.getElementById('fbNext').textContent=
+      (this.qi>=QPL-1)?'SEE RESULTS ▶':'NEXT ▶';
+    S.save();
+  },
+  next(){
+    document.getElementById('fb').classList.remove('on');
+    this.qi++;
+    if(this.qi>=QPL){ this.finish(); return }
+    setTimeout(()=>this.ask(),160);
+  },
+  finish(){
+    document.getElementById('prog').style.width='100%';
+    const stars=this.correct>=5?3:this.correct>=4?2:this.correct>=3?1:0;
+    S.d.score+=this.score;
+    S.d.best[this.lv]=Math.max(S.d.best[this.lv]||0,this.score);
+    S.d.stars[this.lv]=Math.max(S.d.stars[this.lv]||0,stars);
+    if(stars>0&&this.lv>=S.d.unlocked)S.d.unlocked=Math.min(LEVELS.length,this.lv+1);
+    Awards.check(); S.save();
+    // Trivia Time comes between the quiz and the score card — one fact per level.
+    const idx=(this.lv-1)%FACTS.length;
+    if(S.d.facts.indexOf(idx)<0)S.d.facts.push(idx);
+    UI.trivia(idx,()=>UI.result(this.lv,this.correct,this.score,stars));
+  },
+  syncTop(){
+    document.getElementById('scoreChip').textContent='🦴 '+this.score;
+    document.getElementById('hearts').textContent=
+      '💚'.repeat(this.hearts)+'🖤'.repeat(3-this.hearts);
+  },
+  tick(dt){
+    if(UI.cur!=='scQuiz')return;
+    this.t+=dt;
+    if(this.timerOn&&!this.answered){
+      this.timeLeft-=dt;
+      const L=LEVELS[this.lv-1], f=clamp(this.timeLeft/L.timer,0,1);
+      document.getElementById('tArc').style.strokeDashoffset=(94.2*(1-f)).toFixed(1);
+      document.getElementById('tArc').style.stroke=f<.3?'#e2622c':'#f5b731';
+      document.getElementById('tNum').textContent=Math.max(0,Math.ceil(this.timeLeft));
+      if(this.timeLeft<=0){
+        // time up counts as a miss, but never ends the level
+        this.answered=true; this.streak=0; this.hearts=Math.max(0,this.hearts-1);
+        A.wrong(); this.syncTop();
+        const q=this.cur;
+        q.options.forEach(x=>{ if(x.correct)x._btn.classList.add('right'); else x._btn.classList.add('dim') });
+        const fb=document.getElementById('fb'); fb.classList.add('on','bad');
+        document.getElementById('fbTitle').textContent="Time's up! ⏰";
+        document.getElementById('fbBody').textContent=
+          'The answer was '+q.options.find(x=>x.correct).label+'. '+q.why;
+        document.getElementById('fbNext').textContent=(this.qi>=QPL-1)?'SEE RESULTS ▶':'NEXT ▶';
+      }
+    }
+    // draw the question dinosaur
+    const q=this.cur;
+    if(q&&q.dino&&q.kind!=='sound'){
+      if(ART_OFF)artFallback(document.getElementById('qStage'),q.dino);
+      else paintDino(document.getElementById('qCanvas'),q.dino,this.t);
+    }
+    if(q&&q.showOptionArt)q.options.forEach(o=>{
+      if(!o.dino)return;
+      if(ART_OFF){ if(o._btn&&!o._btn.dataset.fb){ o._btn.dataset.fb='1';
+          const s=document.createElement('div'); s.style.cssText='font-size:30px';
+          s.textContent=o.dino.emoji; o._btn.insertBefore(s,o._btn.firstChild); } }
+      else if(o._cv)paintDino(o._cv,o.dino,this.t,{zoom:.92});
+    });
+  },
+  confetti(){
+    const cv=document.getElementById('burst');
+    const d=Math.min(2,devicePixelRatio||1);
+    const w=cv.clientWidth||innerWidth, h=cv.clientHeight||innerHeight;
+    cv.width=w*d; cv.height=h*d;
+    const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+    const P=[],cols=['#f5b731','#6fbf5c','#7fd4e8','#ffd968','#e2622c'];
+    for(let i=0;i<44;i++)P.push({x:w/2+rnd(90,-90),y:h*.55,vx:rnd(280,-280),vy:rnd(-120,-460),
+      r:rnd(7,3),c:pick(cols),t:0,a:rnd(TAU)});
+    const t0=performance.now();
+    (function run(now){
+      const el=(now-t0)/1000; g.clearRect(0,0,w,h);
+      if(el>1.25){ g.clearRect(0,0,w,h); return }
+      P.forEach(p=>{ p.x+=p.vx*.016; p.y+=p.vy*.016; p.vy+=760*.016; p.a+=.15;
+        g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.globalAlpha=clamp(1.25-el,0,1);
+        g.fillStyle=p.c; g.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2); g.restore() });
+      requestAnimationFrame(run);
+    })(t0);
+  }
+};
+
+/* ================= AWARDS ================= */
+const AW=[
+ {id:'first', e:'🥚',t:'First Steps',    d:'Answer your first question right.', g:1,  get:()=>S.d.tot.correct},
+ {id:'ten',   e:'🦴',t:'Bone Collector', d:'Answer 25 questions right.',        g:25, get:()=>S.d.tot.correct},
+ {id:'fifty', e:'🏅',t:'Dino Scholar',   d:'Answer 100 questions right.',       g:100,get:()=>S.d.tot.correct},
+ {id:'streak',e:'🔥',t:'On Fire',        d:'Get a streak of 5.',                g:5,  get:()=>S.d.tot.streakBest},
+ {id:'ears',  e:'🔊',t:'Golden Ears',    d:'Win 10 sound questions.',           g:10, get:()=>S.d.tot.sound},
+ {id:'book',  e:'📖',t:'Full Dino Book', d:'Discover all 11 dinosaurs.',        g:11, get:()=>S.d.dex.length},
+ {id:'stars', e:'⭐',t:'Star Hunter',    d:'Earn 20 stars.',                    g:20, get:()=>Object.values(S.d.stars).reduce((a,b)=>a+b,0)},
+ {id:'master',e:'👑',t:'Dino Master',    d:'Finish all 10 levels.',             g:1,  get:()=>S.d.stars[10]?1:0}
+];
+const Awards={check(){
+  AW.forEach(a=>{ if(S.d.aw[a.id])return;
+    if(a.get()>=a.g){ S.d.aw[a.id]=true; S.d.score+=200; A.star() } });
+}};
+
+/* ================= [9] UI ================= */
+const UI={
+  cur:'scMenu',
+  show(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+    this.cur=id;
+    // Draw once right now. If animation is not running at all in this browser,
+    // the screen must still show its dinosaur instead of an empty box.
+    try{ render(0) }catch(e){}
+    setTimeout(()=>{ try{ render(0) }catch(e){} },60);   // again after layout settles
+  },
+  syncMenu(){
+    document.getElementById('mScore').textContent=S.d.score.toLocaleString('en-IN');
+    document.getElementById('mStars').textContent=Object.values(S.d.stars).reduce((a,b)=>a+b,0);
+    document.getElementById('mDex').textContent=S.d.dex.length;
+  },
+  levels(){
+    const g=document.getElementById('mapGrid'); g.innerHTML='';
+    LEVELS.forEach(L=>{
+      const lock=L.n>S.d.unlocked, st=S.d.stars[L.n]||0;
+      const el=document.createElement('div'); el.className='node'+(lock?' lock':'');
+      el.innerHTML=`<div class="em">${lock?'🔒':L.icon}</div>
+        <div class="nm">${L.n}. ${L.name}</div>
+        <div class="st">${lock?'':'★'.repeat(st)+'☆'.repeat(3-st)}</div>`;
+      el.onclick=()=>{ A.init();A.resume();
+        if(lock){ this.flash('Finish level '+(L.n-1)+' first!'); return } A.tap(); G.start(L.n) };
+      g.appendChild(el);
+    });
+  },
+  flash(msg){
+    const t=document.getElementById('qText');
+    const el=document.createElement('div');
+    el.style.cssText='position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:99;'+
+      'background:rgba(0,0,0,.82);border:2px solid #f5b731;border-radius:14px;padding:10px 18px;'+
+      'font-size:14px;max-width:80vw;text-align:center';
+    el.textContent=msg; document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1700);
+  },
+  trivia(idx,done){
+    const F=FACTS[idx];
+    document.getElementById('tvIcon').textContent=F.i;
+    document.getElementById('tvFact').innerHTML=F.t;
+    this._tvDone=done; this._tvDino=pick(DINOS);
+    A.page(); this.show('scTrivia');
+  },
+  result(lv,correct,score,stars){
+    document.getElementById('rsTitle').textContent=
+      stars>0?(lv===LEVELS.length?'👑 DINO MASTER!':'LEVEL COMPLETE!'):'ALMOST THERE!';
+    document.getElementById('rsStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('rsBody').innerHTML=
+      `<div class="stat"><span>Correct answers</span><b>${correct} / ${QPL}</b></div>
+       <div class="stat"><span>Bones earned</span><b>🦴 ${score}</b></div>
+       <div class="stat"><span>Best streak</span><b>${G.bestStreak}</b></div>
+       <div class="stat"><span>Dino Book</span><b>${S.d.dex.length} / ${DINOS.length}</b></div>`;
+    document.getElementById('rsMsg').textContent=
+      stars===3?'Perfect! You know your dinosaurs.' :
+      stars===2?'Great work — one more to go for three stars!' :
+      stars===1?'Nice! Play again to collect more stars.' :
+                'Get 3 right to unlock the next level. You can do it!';
+    const nx=document.getElementById('rsNext');
+    nx.style.display=(stars>0&&lv<LEVELS.length)?'flex':'none';
+    if(stars>0)A.star();
+    this.show('scResult');
+  },
+  book(){
+    const g=document.getElementById('bookGrid'); g.innerHTML='';
+    document.getElementById('bookDetail').style.display='none';
+    this._bookCards=[];
+    DINOS.forEach(D=>{
+      const known=S.d.dex.indexOf(D.id)>=0;
+      const el=document.createElement('div'); el.className='bcard'+(known?'':' lock');
+      const c=document.createElement('canvas'); el.appendChild(c);
+      const n=document.createElement('div'); n.className='n'; n.textContent=known?D.name:'???';
+      const d=document.createElement('div'); d.className='d';
+      d.textContent=known?(DIET_LABEL[D.diet]+' · '+D.len+' m'):'Not found yet';
+      el.appendChild(n); el.appendChild(d);
+      el.onclick=()=>{ if(!known){this.flash('Answer this dinosaur correctly to unlock it!');return}
+        A.tap(); A.roar(D.id); this.bookDetail(D) };
+      g.appendChild(el);
+      this._bookCards.push({cv:c,D,known});
+    });
+  },
+  bookDetail(D){
+    const b=document.getElementById('bookDetail');
+    b.style.display='block';
+    b.innerHTML=`<h2>${D.emoji} ${D.name}</h2>
+      <div class="sub" style="font-style:italic;margin-bottom:8px">${D.full}</div>
+      <div class="stat"><span>Ate</span><b>${DIET_LABEL[D.diet]}</b></div>
+      <div class="stat"><span>Length</span><b>${D.len} m</b></div>
+      <div class="stat"><span>Top speed</span><b>${D.speed} km/h</b></div>
+      <div class="stat"><span>Weight</span><b>${D.weight>=1000?(D.weight/1000)+' tonnes':D.weight+' kg'}</b></div>
+      <div class="stat"><span>Lived in the</span><b>${D.era}</b></div>
+      <div style="margin-top:10px;font-size:14px;line-height:1.6">
+        <b style="color:var(--amber)">Special:</b> ${D.special}.<br>
+        <b style="color:var(--leaf)">Fun fact:</b> ${D.fact}</div>`;
+    if(b.scrollIntoView)try{ b.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){}
+  },
+  facts(){
+    const g=document.getElementById('factList'); g.innerHTML='';
+    FACTS.forEach((F,i)=>{
+      const known=S.d.facts.indexOf(i)>=0;
+      const el=document.createElement('div'); el.className='panel pad';
+      el.style.cssText+=';display:flex;gap:11px;align-items:flex-start;'+(known?'':'opacity:.45');
+      el.innerHTML=`<div style="font-size:26px">${known?F.i:'🔒'}</div>
+        <div style="font-size:13.5px;line-height:1.6">${known?F.t:'Play more levels to discover this fact.'}</div>`;
+      g.appendChild(el);
+    });
+  },
+  awards(){
+    const g=document.getElementById('awList'); g.innerHTML='';
+    AW.forEach(a=>{
+      const v=Math.min(a.get(),a.g), done=!!S.d.aw[a.id]||v>=a.g;
+      const el=document.createElement('div');
+      el.className='panel pad'; el.style.cssText+=';display:flex;gap:11px;align-items:center';
+      el.innerHTML=`<div style="font-size:24px;${done?'':'filter:grayscale(1) opacity(.45)'}">${a.e}</div>
+        <div style="flex:1"><div style="font-family:var(--fd);font-size:15px">${a.t}</div>
+        <div style="font-size:11.5px;opacity:.7">${a.d}</div></div>
+        <div style="color:var(--amber);font-weight:800;font-size:12px">${done?'✔':v+'/'+a.g}</div>`;
+      g.appendChild(el);
+    });
+  },
+  selftest(){
+    const ok=v=>v?'<span style="color:#6fbf5c">✔</span>':'<span style="color:#d9453f">�’</span>';
+    let canvasOK=false,ctxOK=false;
+    try{ const c=document.createElement('canvas'); c.width=c.height=8;
+      const g=c.getContext('2d'); ctxOK=!!g;
+      if(g){ g.fillStyle='#fff'; g.fillRect(0,0,8,8); canvasOK=g.getImageData(0,0,1,1).data[0]===255 } }catch(e){}
+    const vv=(window.visualViewport&&visualViewport.height)||innerHeight;
+    const app=document.getElementById('app');
+    const rows=[
+      ['JavaScript running',true],
+      ['Canvas drawing',canvasOK&&ctxOK],
+      ['Animation running',!HEARTBEAT.stalled&&HEARTBEAT.frames>10],
+      ['Frames per second',HEARTBEAT.fps+' fps',HEARTBEAT.fps>=20],
+      ['Screen size',innerWidth+' × '+Math.round(vv),innerWidth>200&&vv>200],
+      ['App box',Math.round(app.getBoundingClientRect().width)+' × '+
+                 Math.round(app.getBoundingClientRect().height),
+        app.getBoundingClientRect().height>200],
+      ['Sound engine',A.ready?(A.ctx?A.ctx.state:'?'):'not started yet',!!A.ready],
+      ['Progress saving',S.has()?'on':'this session only',true],
+      ['Touch screen',HAS_TOUCH?'yes':'no',true],
+      ['Frames drawn',HEARTBEAT.frames,HEARTBEAT.frames>10],
+      ['Animation source',HEARTBEAT.fallback?'timer fallback':'normal',true],
+      ['Dinosaur artwork',ART_OFF?'emoji fallback':'drawn',!ART_OFF],
+      ['Mascot canvas',(()=>{const m=document.getElementById('mascot');
+        return m?Math.round(m.getBoundingClientRect().width)+' px wide':'-'})(),
+        (()=>{const m=document.getElementById('mascot');
+        return !!m&&m.getBoundingClientRect().width<=innerWidth+2})()]
+    ];
+    let html=rows.map(r=>
+      `<div style="display:flex;justify-content:space-between;gap:10px">
+        <span>${r[0]}</span><b style="white-space:nowrap">${
+          r.length===2?ok(r[1]):r[1]+' '+ok(r[2])}</b></div>`).join('');
+    html+='<div style="margin-top:9px;opacity:.6;font-size:11px;word-break:break-word">'+
+      navigator.userAgent+'</div>';
+    if(DIAG.length)html+='<div style="margin-top:9px;color:#e2622c;font-size:11.5px">'+
+      DIAG.slice(-6).map(d=>'• '+String(d).replace(/[<>&]/g,'')).join('<br>')+'</div>';
+    else html+='<div style="margin-top:9px;color:#6fbf5c;font-size:12px">No errors recorded.</div>';
+    document.getElementById('testOut').innerHTML=html;
+
+    const tt=document.getElementById('tapTarget');
+    tt.style.background=''; tt.textContent='TAP ME'; let taps=0;
+    tt.onclick=()=>{ taps++; tt.style.background='rgba(111,191,92,.35)';
+      tt.textContent='TAPS RECEIVED: '+taps+' ✔' };
+    document.getElementById('testSound').onclick=()=>{
+      A.init(); A.resume(); A.roar('trex');
+      setTimeout(()=>UI.selftest(),350);
+    };
+  },
+  settings(){
+    document.querySelectorAll('[data-set]').forEach(el=>{
+      el.classList.toggle('on',!!S.d.set[el.dataset.set]);
+      el.onclick=()=>{ const k=el.dataset.set; S.d.set[k]=!S.d.set[k];
+        el.classList.toggle('on',S.d.set[k]);
+        if(k==='music')A.setMusic(S.d.set.music);
+        A.tap(); S.save() };
+    });
+  }
+};
+
+/* ---------- animated jungle backdrop ---------- */
+const BG={
+  cv:null,g:null,t:0,layers:[],
+  dead:false,
+  init(){ this.cv=document.getElementById('bg'); if(!this.cv||!this.cv.getContext){this.dead=true;return}
+    this.g=this.cv.getContext('2d'); if(!this.g){this.dead=true;return}
+    for(let i=0;i<26;i++)this.layers.push({x:Math.random(),y:Math.random(),
+      s:rnd(1,.4),sp:rnd(.02,.004),k:Math.random()<.5?'fern':'tree'});
+    this.resize(); addEventListener('resize',()=>this.resize()); },
+  resize(){ const d=Math.min(IS_IOS?1.5:2,devicePixelRatio||1);
+    const w=innerWidth,h=(window.visualViewport&&visualViewport.height)||innerHeight;
+    this.cv.width=w*d; this.cv.height=h*d; this.cv.style.width=w+'px'; this.cv.style.height=h+'px';
+    this.g.setTransform(d,0,0,d,0,0); this.w=w; this.h=h; },
+  draw(dt){
+    const g=this.g,w=this.w,h=this.h; this.t+=dt;
+    if(!g||!(w>4&&h>4))return;
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#3d2a16'); sky.addColorStop(.42,'#2b1e11'); sky.addColorStop(1,'#160f08');
+    g.fillStyle=sky; g.fillRect(0,0,w,h);
+    // sun haze
+    g.save(); g.globalAlpha=.16; const sg=g.createRadialGradient(w*.72,h*.16,10,w*.72,h*.16,h*.5);
+    sg.addColorStop(0,'#f5b731'); sg.addColorStop(1,'rgba(245,183,49,0)');
+    g.fillStyle=sg; g.fillRect(0,0,w,h); g.restore();
+    // hills
+    for(let l=0;l<3;l++){
+      g.fillStyle=['#25341f','#1c2818','#141d11'][l];
+      g.beginPath(); g.moveTo(0,h);
+      for(let x=0;x<=w;x+=44)
+        g.lineTo(x,h*(.60+l*.09)+Math.sin(x*.004+l*2+this.t*.05)*(26-l*7));
+      g.lineTo(w,h); g.closePath(); g.fill();
+    }
+    // drifting silhouettes
+    g.globalAlpha=.3;
+    this.layers.forEach(p=>{
+      p.x+=p.sp*dt; if(p.x>1.15)p.x=-.15;
+      const x=p.x*w, y=h*(.62+p.y*.36), s=p.s;
+      g.fillStyle='#0d1409';
+      if(p.k==='tree'){ g.fillRect(x-2*s,y-34*s,4*s,34*s);
+        g.beginPath(); g.ellipse(x,y-40*s,18*s,10*s,0,0,TAU); g.fill();
+        g.beginPath(); g.ellipse(x,y-50*s,12*s,7*s,0,0,TAU); g.fill(); }
+      else { for(let i=0;i<5;i++){ const a=-Math.PI/2+(i-2)*.4;
+        g.save(); g.translate(x,y); g.rotate(a); g.beginPath();
+        g.moveTo(0,0); g.quadraticCurveTo(12*s,-4*s,22*s,2*s);
+        g.quadraticCurveTo(12*s,2*s,0,5*s); g.closePath(); g.fill(); g.restore() } }
+    });
+    g.globalAlpha=1;
+  }
+};
+
+/* ================= DIAGNOSTICS =================
+   A frozen screen tells the player nothing. These counters let the SELF-TEST
+   screen report what is actually happening inside the page.                  */
+const DIAG=[];
+DIAG.push=Array.prototype.push.bind(DIAG);
+const HEARTBEAT={
+  frames:0,lastFrames:0,fps:0,stalled:false,t0:Date.now(),
+  start(){ setInterval(()=>{
+    this.fps=this.frames-this.lastFrames; this.lastFrames=this.frames;
+    this.stalled=this.fps===0;
+  },1000) }
+};
+addEventListener('error',e=>DIAG.push('error: '+e.message+' @'+(e.lineno||'?')));
+
+/* ================= BOOT + LOOP ================= */
+let mascotT=0,last=0;
+let loopErrs=0;
+/* Drawing lives in its own function, deliberately NOT tied to
+   requestAnimationFrame. Browsers suspend rAF completely in frames they think
+   are not visible, which leaves every canvas blank while the DOM still works —
+   exactly like a frozen game. rAF is used when it runs because it is smooth;
+   a plain timer takes over when it doesn't.                                  */
+function render(dt){
+  mascotT+=dt;
+  try{ if(!BG.dead)BG.draw(dt) }catch(e){ BG.dead=true }
+  try{
+    if(UI.cur==='scQuiz')G.tick(dt);
+    if(UI.cur==='scMenu')paintDino(document.getElementById('mascot'),MASCOT,mascotT,{zoom:1});
+    if(UI.cur==='scTrivia'&&UI._tvDino)paintDino(document.getElementById('tvArt'),UI._tvDino,mascotT);
+    if(UI.cur==='scBook'&&UI._bookCards)
+      UI._bookCards.forEach(c=>{ if(c.known)paintDino(c.cv,c.D,mascotT,{zoom:.95}) });
+  }catch(e){
+    if(++loopErrs===1)DIAG.push('draw: '+e.message);
+    if(loopErrs>60)ART_OFF=true;
+  }
+}
+function loop(ts){
+  requestAnimationFrame(loop);
+  HEARTBEAT.frames++;
+  const dt=Math.min(.05,(ts-last)/1000||0); last=ts;
+  render(dt);
+}
+/* Watchdog: if rAF has not produced frames shortly after boot, drive the same
+   render function from setInterval so the game still animates and, far more
+   importantly, still draws at all.                                          */
+function startFallbackIfStalled(){
+  if(HEARTBEAT.frames>3||HEARTBEAT.fallback)return;
+  HEARTBEAT.fallback=true;
+  DIAG.push('animation frames not arriving — switched to timer fallback');
+  setInterval(()=>{ HEARTBEAT.frames++; render(.033) },33);
+}
+const MASCOT=byId('trex');
+
+(async function boot(){
+  try{
+    fitViewport();
+    // The render loop starts FIRST, before any await. Previously it started
+    // after `await S.load()`; if that promise was slow or never settled, the
+    // page painted once and then sat there looking frozen.
+    if(!probeCanvas()){ ART_OFF=true; DIAG.push('canvas drawing unavailable — using emoji art') }
+    try{ if(!ART_OFF)BG.init(); else BG.dead=true }catch(e){ BG.dead=true; DIAG.push('backdrop: '+e.message) }
+    requestAnimationFrame(loop);
+    HEARTBEAT.start();
+    setTimeout(startFallbackIfStalled,700);
+    setTimeout(startFallbackIfStalled,2000);
+    addEventListener('resize',()=>{ try{ render(0) }catch(e){} });
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ try{ render(0) }catch(e){} } });
+    try{ document.getElementById('cYear').textContent=new Date().getFullYear() }catch(e){}
+    try{ await Promise.race([S.load(),new Promise(r=>setTimeout(r,2500))]) }
+    catch(e){ DIAG.push('save: '+e.message) }
+    UI.syncMenu();
+
+    document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+      A.init(); A.resume(); A.tap();
+      const w=b.dataset.go;
+      if(w==='menu'){UI.show('scMenu');UI.syncMenu()}
+      if(w==='levels'){UI.levels();UI.show('scLevels')}
+      if(w==='book'){UI.book();UI.show('scBook')}
+      if(w==='facts'){UI.facts();UI.show('scFacts')}
+      if(w==='awards'){UI.awards();UI.show('scAwards')}
+      if(w==='how')UI.show('scHow');
+      if(w==='settings'){UI.settings();UI.show('scSettings')}
+      if(w==='test'){UI.selftest();UI.show('scTest')}
+    });
+    document.getElementById('playBtn').onclick=()=>{A.init();A.resume();A.tap();G.start(S.d.unlocked)};
+    document.getElementById('fbNext').onclick=()=>{A.tap();G.next()};
+    document.getElementById('soundBtn').onclick=()=>G.playSound();
+    document.getElementById('tvNext').onclick=()=>{A.tap();const f=UI._tvDone;UI._tvDone=null;if(f)f()};
+    document.getElementById('rsNext').onclick=()=>{A.tap();G.start(Math.min(LEVELS.length,G.lv+1))};
+    document.getElementById('rsRetry').onclick=()=>{A.tap();G.start(G.lv)};
+    document.getElementById('resetBtn').onclick=async()=>{
+      if(!confirm('Erase all bones, stars and the Dino Book?'))return;
+      await S.wipe(); UI.syncMenu(); UI.settings(); UI.flash('Progress erased');
+    };
+
+    ['touchend','pointerup','click','keydown'].forEach(ev=>
+      document.addEventListener(ev,()=>{A.init();A.resume()},{passive:true}));
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden)A.resume() });
+    A.setMusic(S.d.set.music);
+    setTimeout(fitViewport,400);
+  }catch(e){ showFatal((e&&e.stack)||e) }
+})();
+</script>
+</body>
+</html>

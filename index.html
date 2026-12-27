@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="CHIKU Dino Arcade — six original browser games starring Chiku the T-Rex. Presented by Taranekar Group, Indore.">
+<title>CHIKU Dino Arcade | Taranekar Group</title>
+<style>
+/* ============================================================
+   ARCADE CABINET — the hub that ties the six games together.
+   Neon-on-midnight, chunky hardware edges, one accent per game
+   so each cabinet is recognisable at a glance.
+   ============================================================ */
+:root{
+  --bg:#0b0f1a;
+  --bg2:#121a2b;
+  --panel:#18233a;
+  --line:#060a12;
+  --ink:#f3efe3;
+  --dim:#8fa0bd;
+  --gold:#f3c623;
+  --gold-d:#8a6c06;
+  --jungle:#4ea35c;
+  --amber:#e8a33a;
+  --malwa:#5b8fd6;
+  --ember:#e2542c;
+  --violet:#9166c8;
+  --cyan:#49c6e8;
+  --fd:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  --fb:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fm:"Courier New",Courier,ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--fb);
+  -webkit-text-size-adjust:100%;overflow-x:hidden;
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, #223257 0%, rgba(11,15,26,0) 62%),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.016) 0 1px, rgba(0,0,0,0) 1px 3px);
+  background-attachment:fixed}
+.wrap{width:100%;max-width:1060px;margin:0 auto;
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+          max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* ---------- masthead ---------- */
+header{text-align:center;padding:26px 0 8px}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;
+  border:2px solid var(--line);background:rgba(0,0,0,.3);padding:7px 14px;border-radius:99px}
+.brand svg{width:26px;height:26px;flex:0 0 auto}
+.brand .be{font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);
+  font-weight:700;display:block;line-height:1.3}
+.brand .bn{font-family:var(--fd);font-size:12.5px;letter-spacing:.15em;font-weight:700;line-height:1.3}
+h1{font-family:var(--fd);font-size:clamp(34px,9vw,68px);line-height:.95;letter-spacing:.02em;
+  color:var(--gold);text-shadow:0 4px 0 #6b5305,0 10px 26px rgba(0,0,0,.75)}
+h1 .sm{display:block;font-size:.42em;color:var(--ink);text-shadow:0 3px 0 var(--line);
+  letter-spacing:.3em;margin-top:10px}
+.sub{color:var(--dim);font-size:14px;line-height:1.7;max-width:46ch;margin:16px auto 0}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.stat{border:2px solid var(--line);background:rgba(0,0,0,.32);border-radius:99px;
+  padding:5px 13px;font-size:12px;font-weight:700;color:var(--dim)}
+.stat b{color:var(--gold)}
+
+/* ---------- cabinet grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:30px}
+.cab{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  background:linear-gradient(180deg,var(--panel),var(--bg2));
+  border:3px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 7px 0 var(--line),0 16px 34px rgba(0,0,0,.5);
+  transition:transform .14s ease,box-shadow .14s ease}
+.cab:hover{transform:translateY(-3px);box-shadow:0 10px 0 var(--line),0 22px 44px rgba(0,0,0,.6)}
+.cab:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.cab .top{height:5px;background:var(--acc)}
+.screen{position:relative;height:138px;background:#070b14;overflow:hidden;
+  border-bottom:3px solid var(--line)}
+.screen canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.screen .scan{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.26) 0 1px,rgba(0,0,0,0) 1px 3px);
+  box-shadow:inset 0 0 42px rgba(0,0,0,.7)}
+.badge{position:absolute;top:8px;left:8px;z-index:2;font-family:var(--fm);font-weight:700;
+  font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  background:rgba(6,10,18,.82);border:2px solid var(--acc);color:var(--acc);
+  padding:3px 8px;border-radius:5px}
+.body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
+.body h2{font-family:var(--fd);font-size:17px;letter-spacing:.02em;line-height:1.2}
+.body h2 em{font-style:normal;color:var(--acc)}
+.body p{font-size:12.5px;line-height:1.65;color:var(--dim);flex:1}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  border:1.5px solid rgba(255,255,255,.14);border-radius:99px;padding:3px 8px;color:var(--dim)}
+.play{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:7px;
+  font-family:var(--fd);font-weight:700;font-size:14px;letter-spacing:.09em;
+  background:var(--acc);color:#10131c;border-radius:10px;padding:10px;
+  border:2px solid rgba(0,0,0,.45);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+
+/* ---------- info strip ---------- */
+.info{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:3px solid var(--line);border-radius:14px;background:rgba(0,0,0,.26);padding:15px}
+.card h3{font-family:var(--fd);font-size:14px;color:var(--gold);letter-spacing:.06em;margin-bottom:8px}
+.card ul{list-style:none;font-size:12.5px;line-height:1.85;color:var(--dim)}
+.card li::before{content:"▸ ";color:var(--cyan)}
+.card b{color:var(--ink)}
+
+footer{margin-top:34px;text-align:center;font-size:11.5px;line-height:2;color:#6d7e9b;
+  border-top:2px solid rgba(255,255,255,.07);padding-top:20px}
+footer b{color:var(--gold)}
+footer a{color:var(--cyan);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" role="img" aria-label="Taranekar Group">
+        <defs><linearGradient id="tg" x1="0" y1="0" x2=".35" y2="1">
+          <stop offset="0" stop-color="#ffe07a"/><stop offset=".5" stop-color="#f3c623"/>
+          <stop offset="1" stop-color="#4ea35c"/></linearGradient></defs>
+        <path d="M32 3 L58 13.5 V33 C58 47.5 46.5 56.5 32 61 C17.5 56.5 6 47.5 6 33 V13.5 Z"
+              fill="url(#tg)" stroke="#060a12" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M32 3 L58 13.5 V33 C58 47.5 46.5 56.5 32 61 Z" fill="rgba(0,0,0,.13)"/>
+        <path d="M17 20 H47 V28.5 H36.4 V47 H27.6 V28.5 H17 Z" fill="#0b0f1a"/>
+        <path d="M32 47 C36 43 39 41.5 42 41.5 C42 45 39.5 48 32 48.6 Z" fill="#0b0f1a" opacity=".85"/>
+      </svg>
+      <span><span class="be">Presented by</span><span class="bn">TARANEKAR GROUP</span></span>
+    </div>
+
+    <h1>🦖 CHIKU<span class="sm">DINO ARCADE</span></h1>
+    <p class="sub">Six original browser games starring Chiku the T-Rex. No installs,
+      no downloads, no ads — every one runs straight in the browser on a phone,
+      tablet or computer.</p>
+
+    <div class="stats">
+      <span class="stat"><b>6</b> games</span>
+      <span class="stat"><b>0</b> downloads</span>
+      <span class="stat"><b>100%</b> original art &amp; code</span>
+      <span class="stat">Made in <b>Indore</b></span>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="info">
+    <div class="card">
+      <h3>HOW TO PLAY</h3>
+      <ul>
+        <li>Tap any cabinet — the game opens straight away.</li>
+        <li>On a phone, <b>turn it sideways</b> for the action games.</li>
+        <li>On a computer, use the <b>keyboard</b> — each game lists its keys.</li>
+        <li>Every game has an <b>Easy</b> mode for ages 5–8.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>FOR PARENTS</h3>
+      <ul>
+        <li>No ads, no purchases, no sign-up, no data collection.</li>
+        <li>Nothing is sent anywhere — progress stays in the browser.</li>
+        <li>Cartoon only: <b>no blood and no gore</b>. Beaten dinosaurs simply get tired and walk away.</li>
+        <li>Works offline once the page has loaded.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>IF A GAME MISBEHAVES</h3>
+      <ul>
+        <li>Most games have a <b>🩺 Self-Test</b> button in their menu.</li>
+        <li>It reports frame rate, canvas, audio and storage status.</li>
+        <li>Screenshot that page — it names the exact problem.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="yr">2026</span> <b>TARANEKAR GROUP</b>, Indore · All rights reserved.<br>
+    CHIKU and all characters, artwork, sound and code are original works.<br>
+    Building Legacies · <a href="mailto:taranekargroup@gmail.com">taranekargroup@gmail.com</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   The hub draws a tiny live preview inside each cabinet screen. Everything
+   is procedural — no image files anywhere in this project.
+   ========================================================================== */
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+const GAMES=[
+ {file:'games/chiku-trex-jungle-adventure.html', acc:'#4ea35c', badge:'Adventure',
+  title:'CHIKU — <em>T-Rex Jungle Adventure</em>',
+  desc:'Explore a prehistoric jungle, solve stone-pad and rune puzzles, hunt, fight and become King of the Jungle.',
+  tags:['6 levels','Puzzles','Touch + keys'], art:'jungle'},
+
+ {file:'games/chiku-dino-trivia.html', acc:'#e8a33a', badge:'Quiz',
+  title:'CHIKU <em>Dino Trivia</em>',
+  desc:'Name the dinosaur, guess its dinner, compare sizes, or recognise it by its roar. A Trivia Time fact follows every level.',
+  tags:['11 dinosaurs','Sound round','Ages 5–8'], art:'trivia'},
+
+ {file:'games/chiku-marathon-indore.html', acc:'#5b8fd6', badge:'Racing',
+  title:'CHIKU <em>Marathon Indore</em>',
+  desc:'Race three rivals between real Indore landmarks — Rajwada, Gandhi Hall, Khajrana — with poha and jalebi for fuel.',
+  tags:['12 races','26 landmarks','Trail routes'], art:'marathon'},
+
+ {file:'games/chiku-dinosaur-fight.html', acc:'#e2542c', badge:'Action',
+  title:'CHIKU <em>Dinosaur Fight</em>',
+  desc:'Chiku the caveman takes on ten dinosaurs one at a time. Master the perfect block, earn six weapons.',
+  tags:['10 bosses','6 weapons','Easy / Normal'], art:'fight'},
+
+ {file:'games/chiku-dino-olympics-8bit.html', acc:'#f3c623', badge:'Retro · New',
+  title:'DINO OLYMPICS <em>8-Bit</em>',
+  desc:'The classic arcade athletics game reborn: hammer ◀ ▶ to sprint, hold for the angle meter, beat the qualifying mark.',
+  tags:['7 events','Button mashing','Pixel art'], art:'retro'},
+
+ {file:'games/chiku-dino-olympics.html', acc:'#9166c8', badge:'Sports',
+  title:'DINO OLYMPICS <em>Indore</em>',
+  desc:'The modern cut of the Games — one timing bar across all seven events, from the 100 m to wrestling.',
+  tags:['7 events','One control','Stadium'], art:'olympics'}
+];
+
+/* ---------- build the cabinets ---------- */
+const grid=document.getElementById('grid');
+const previews=[];
+GAMES.forEach((G,i)=>{
+  const a=document.createElement('a');
+  a.className='cab'; a.href=G.file; a.style.setProperty('--acc',G.acc);
+  a.setAttribute('aria-label','Play '+G.title.replace(/<[^>]+>/g,''));
+  a.innerHTML=
+    '<div class="top"></div>'+
+    '<div class="screen"><span class="badge">'+G.badge+'</span>'+
+      '<canvas></canvas><span class="scan"></span></div>'+
+    '<div class="body"><h2>'+G.title+'</h2><p>'+G.desc+'</p>'+
+      '<div class="tags">'+G.tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</div>'+
+      '<div class="play">▶ PLAY</div></div>';
+  grid.appendChild(a);
+  previews.push({cv:a.querySelector('canvas'),G,seed:i});
+});
+
+/* ---------- a small procedural dinosaur, reused in every preview ---------- */
+const TAU=Math.PI*2;
+function dino(g,t,col,col2,o){
+  o=o||{};
+  const walk=Math.sin(t*(o.run?9:3))*(o.run?1:.35);
+  const bob=Math.abs(Math.sin(t*(o.run?9:3)))*(o.run?2.4:1);
+  g.save(); g.translate(0,-bob);
+  g.globalAlpha=.3; g.fillStyle='#000';
+  g.beginPath(); g.ellipse(0,bob+4,26,7,0,0,TAU); g.fill(); g.globalAlpha=1;
+  // tail
+  g.fillStyle=col; g.beginPath(); g.moveTo(-18,-30);
+  g.quadraticCurveTo(-40,-32+walk*5,-52,-22+walk*11);
+  g.quadraticCurveTo(-38,-22,-18,-20); g.closePath(); g.fill();
+  // legs
+  [[-4,-walk],[6,walk]].forEach(([x,p])=>{
+    g.strokeStyle=col2; g.lineWidth=8; g.lineCap='round';
+    g.beginPath(); g.moveTo(x,-20); g.lineTo(x+p*6,-10); g.lineTo(x+p*11,0); g.stroke();
+  });
+  if(o.sail){ g.fillStyle=col2; g.beginPath(); g.moveTo(-14,-38);
+    g.quadraticCurveTo(-2,-66,10,-64); g.quadraticCurveTo(22,-62,25,-36);
+    g.closePath(); g.fill() }
+  // body
+  g.fillStyle=col; g.beginPath(); g.ellipse(2,-31,25,18,0,0,TAU); g.fill();
+  g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(4,-26,17,10,0,0,TAU); g.fill();
+  if(o.plates){ g.fillStyle='#efe6cf';
+    for(let i=0;i<4;i++){ const px=-12+i*9;
+      g.beginPath(); g.moveTo(px-5,-45); g.quadraticCurveTo(px,-58,px+5,-45);
+      g.closePath(); g.fill() } }
+  // neck + head
+  g.strokeStyle=col; g.lineWidth=11; g.lineCap='round';
+  g.beginPath(); g.moveTo(14,-34); g.lineTo(26,-48); g.stroke();
+  g.fillStyle=col; g.beginPath(); g.ellipse(30,-52,13,10,0,0,TAU); g.fill();
+  g.beginPath(); g.moveTo(34,-57); g.quadraticCurveTo(50,-57,51,-50);
+  g.quadraticCurveTo(48,-45,34,-45); g.closePath(); g.fill();
+  g.fillStyle='#fffdf0';
+  for(let i=0;i<3;i++){ const tx=38+i*4;
+    g.beginPath(); g.moveTo(tx,-46); g.lineTo(tx+2,-46); g.lineTo(tx+1,-42); g.closePath(); g.fill() }
+  g.fillStyle='#fff'; g.beginPath(); g.arc(33,-55,3.6,0,TAU); g.fill();
+  g.fillStyle='#20140c'; g.beginPath(); g.arc(34.4,-55,1.9,0,TAU); g.fill();
+  g.restore();
+}
+/* ---------- one scene per cabinet ---------- */
+function scene(kind,g,w,h,t,seed){
+  const gy=h*.82;
+  if(kind==='jungle'){
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#1d4530'); sky.addColorStop(1,'#2f6b3c');
+    g.fillStyle=sky; g.fillRect(0,0,w,h);
+    for(let i=0;i<9;i++){ const x=((i*73+t*8)%(w+90))-45, s=.5+((i*7)%5)/8;
+      g.fillStyle='#1b3a22'; g.fillRect(x-3*s,gy-34*s,6*s,34*s);
+      g.beginPath(); g.ellipse(x,gy-40*s,20*s,12*s,0,0,TAU); g.fill() }
+    g.fillStyle='#24502f'; g.fillRect(0,gy,w,h-gy);
+    g.save(); g.translate(w*.5,gy); g.scale(.78,.78);
+    dino(g,t,'#5ab35f','#2f7a3d'); g.restore();
+  }
+  else if(kind==='trivia'){
+    g.fillStyle='#2b1f12'; g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(243,198,35,.10)';
+    for(let i=0;i<5;i++)g.fillRect(0,i*h/5,w,2);
+    g.save(); g.translate(w*.34,gy); g.scale(.74,.74);
+    dino(g,t,'#7b93cf','#3f568f',{plates:true}); g.restore();
+    const qs=['A','B','C','D'];
+    qs.forEach((q,i)=>{
+      const bx=w*.6, by=22+i*24, on=Math.floor(t*.9)%4===i;
+      g.fillStyle=on?'#f3c623':'rgba(255,255,255,.12)';
+      g.fillRect(bx,by,w*.33,17);
+      g.fillStyle=on?'#2b1f12':'#9d8f74';
+      g.font='bold 11px system-ui'; g.fillText(q,bx+7,by+12);
+    });
+  }
+  else if(kind==='marathon'){
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#2a3f6e'); sky.addColorStop(1,'#c9906a');
+    g.fillStyle=sky; g.fillRect(0,0,w,h);
+    g.fillStyle='#1b2a44';
+    for(let i=0;i<7;i++){ const x=i*w/6-((t*6)%(w/6)), hh=18+((i*11)%26);
+      g.fillRect(x,gy-26-hh,26,hh+26) }
+    g.fillStyle='#3a3f4a'; g.fillRect(0,gy-6,w,h-gy+6);
+    g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=2; g.setLineDash([12,10]);
+    g.beginPath(); g.moveTo(-((t*70)%22),gy+12); g.lineTo(w,gy+12); g.stroke(); g.setLineDash([]);
+    g.save(); g.translate(w*.3,gy+4); g.scale(.6,.6);
+    dino(g,t,'#d96a5a','#8f3729',{run:true}); g.restore();
+    g.save(); g.translate(w*.66,gy+16); g.scale(.52,.52);
+    dino(g,t+1,'#63c2a8','#2f7f6a',{run:true}); g.restore();
+  }
+  else if(kind==='fight'){
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#20304a'); sky.addColorStop(1,'#6b6540');
+    g.fillStyle=sky; g.fillRect(0,0,w,h);
+    g.fillStyle='#1b2b1c';
+    for(let i=0;i<8;i++){ const x=i*w/7;
+      g.beginPath(); g.ellipse(x,gy-26,16,10,0,0,TAU); g.fill() }
+    g.fillStyle='#5c4a32'; g.fillRect(0,gy,w,h-gy);
+    // caveman
+    g.save(); g.translate(w*.3,gy); g.scale(.62,.62);
+    g.fillStyle='#c98a5e';
+    g.fillRect(-9,-54,18,24);
+    g.fillStyle='#c9a06a'; g.fillRect(-11,-48,22,20);
+    g.strokeStyle='#a06940'; g.lineWidth=7; g.lineCap='round';
+    g.beginPath(); g.moveTo(-3,-30); g.lineTo(-7,-8); g.moveTo(4,-30); g.lineTo(8,-8); g.stroke();
+    g.fillStyle='#c98a5e'; g.beginPath(); g.arc(2,-64,10,0,TAU); g.fill();
+    g.fillStyle='#3a2418'; g.beginPath(); g.arc(2,-67,10.5,Math.PI,TAU); g.fill();
+    g.fillStyle='#b9331f'; g.fillRect(-9,-70,22,4);
+    g.strokeStyle='#a06940'; g.lineWidth=6;
+    const sw=-0.8+Math.sin(t*3)*0.9;
+    g.save(); g.translate(6,-48); g.rotate(sw);
+    g.beginPath(); g.moveTo(0,0); g.lineTo(18,0); g.stroke();
+    g.strokeStyle='#6b4a2a'; g.lineWidth=5;
+    g.beginPath(); g.moveTo(14,0); g.lineTo(34,0); g.stroke();
+    g.fillStyle='#b6c3d2'; g.beginPath(); g.moveTo(30,-4); g.lineTo(44,-12);
+    g.quadraticCurveTo(50,0,44,12); g.lineTo(30,4); g.closePath(); g.fill();
+    g.restore(); g.restore();
+    g.save(); g.translate(w*.72,gy); g.scale(-.7,.7);
+    dino(g,t,'#8e5fa8','#4d2f63'); g.restore();
+  }
+  else if(kind==='retro'){
+    const PS=Math.max(2,Math.floor(Math.min(w/90,h/60)));
+    const P=(x,y,ww,hh,c)=>{g.fillStyle=c;
+      g.fillRect(Math.round(x)*PS,Math.round(y)*PS,Math.round(ww)*PS,Math.round(hh)*PS)};
+    const CW=Math.ceil(w/PS), CH=Math.ceil(h/PS);
+    P(0,0,CW,CH,'#1b2447');
+    const ct=Math.floor(CH*.26);
+    P(0,ct,CW,Math.floor(CH*.2),'#101838');
+    const cols=['#e04030','#f0c020','#38b048','#5fc8f0','#8058c0','#f8f8f8'];
+    for(let r=0;r<4;r++)for(let i=0;i<Math.floor(CW/4);i++)
+      P(i*4+(r%2),ct+1+r*3+((Math.floor(t*4)+i+r)%3===0?-1:0),2,2,cols[(i*3+r*5)%cols.length]);
+    const gy2=Math.floor(CH*.62);
+    P(0,gy2,CW,CH-gy2,'#38b048');
+    P(0,gy2,CW,8,'#c05028');
+    for(let i=0;i<2;i++)P(0,gy2+3+i*3,CW,1,'#f8f8f8');
+    // two pixel runners
+    const frame=Math.floor(t*9)%4;
+    const legs=[[0,3],[1,2],[2,1],[1,2]][frame];
+    const run=(bx,by,c1,c2)=>{
+      for(let i=0;i<6;i++)P(bx-5-i*2,by-9+Math.floor(i/2),2,2,c2);
+      P(bx-3+legs[0],by-6,3,6,c2); P(bx+4+legs[1],by-6,3,6,c2);
+      P(bx-6,by-13,15,9,c1); P(bx+7,by-17,4,5,c1);
+      P(bx+8,by-21,7,6,c1); P(bx+15,by-19,5,3,c1);
+      P(bx+11,by-20,2,2,'#f8f8f8');
+    };
+    run(Math.floor(CW*.3),gy2+8,'#38b048','#1c6828');
+    run(Math.floor(CW*.62),gy2+13,'#e04030','#902018');
+  }
+  else { // olympics
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#0b1a2c'); sky.addColorStop(1,'#2b5170');
+    g.fillStyle=sky; g.fillRect(0,0,w,h);
+    g.fillStyle='#16304a'; g.fillRect(0,h*.3,w,h*.28);
+    const cols=['#e2542c','#f3c623','#3f8a4f','#7fd0e8','#c8d0d8'];
+    for(let r=0;r<5;r++)for(let i=0;i<Math.ceil(w/11);i++){
+      g.fillStyle=cols[(i*3+r*5)%cols.length]; g.globalAlpha=.6;
+      g.beginPath(); g.arc(i*11+(r%2)*5,h*.32+r*5+Math.sin(t*3+i*.6+r)*1.4,2.4,0,TAU); g.fill() }
+    g.globalAlpha=1;
+    [.1,.9].forEach(fx=>{ g.fillStyle='#22384f'; g.fillRect(w*fx-2,h*.14,4,h*.18);
+      g.fillStyle='#fff8d0'; g.fillRect(w*fx-11,h*.11,22,7) });
+    g.fillStyle='#c1502e'; g.fillRect(0,gy-8,w,h-gy+8);
+    g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=2;
+    [0,13,26].forEach(o=>{ g.beginPath(); g.moveTo(0,gy+o); g.lineTo(w,gy+o); g.stroke() });
+    g.save(); g.translate(w*.32,gy+6); g.scale(.55,.55);
+    dino(g,t,'#f0a33a','#a8650c',{run:true}); g.restore();
+    g.save(); g.translate(w*.68,gy+22); g.scale(.48,.48);
+    dino(g,t+1.3,'#4f8fa8','#2a5b70',{run:true,sail:true}); g.restore();
+  }
+}
+
+/* ---------- render loop (pauses when the tab is hidden) ---------- */
+let t0=performance.now(), T=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(document.hidden)return;
+  const dt=Math.min(.05,(now-t0)/1000); t0=now; T+=dt;
+  previews.forEach(p=>{
+    const cv=p.cv;
+    if(!cv||!cv.getContext)return;
+    const d=Math.min(2,devicePixelRatio||1);
+    const w=cv.clientWidth, h=cv.clientHeight;
+    if(!(w>4&&h>4))return;
+    // Pin the CSS size when resizing: a <canvas> is a replaced element and
+    // without it the width/height attributes feed back into layout every frame.
+    if(cv.width!==Math.round(w*d)){
+      cv.width=Math.round(w*d); cv.height=Math.round(h*d);
+      cv.style.width=w+'px'; cv.style.height=h+'px';
+    }
+    const g=cv.getContext('2d'); if(!g)return;
+    g.setTransform(d,0,0,d,0,0);
+    try{ scene(p.G.art,g,w,h,T+p.seed*1.7,p.seed) }catch(e){}
+  });
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
