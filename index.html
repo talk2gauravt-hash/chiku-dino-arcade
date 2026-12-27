@@ -330,25 +330,46 @@ function scene(kind,g,w,h,t,seed){
     for(let i=0;i<8;i++){ const x=i*w/7;
       g.beginPath(); g.ellipse(x,gy-26,16,10,0,0,TAU); g.fill() }
     g.fillStyle='#5c4a32'; g.fillRect(0,gy,w,h-gy);
-    // caveman
-    g.save(); g.translate(w*.3,gy); g.scale(.62,.62);
-    g.fillStyle='#c98a5e';
-    g.fillRect(-9,-54,18,24);
-    g.fillStyle='#c9a06a'; g.fillRect(-11,-48,22,20);
+    // caveman — the axe swings out to his right, never across his own head
+    g.save(); g.translate(w*.3,gy); g.scale(.66,.66);
+    g.globalAlpha=.3; g.fillStyle='#000';
+    g.beginPath(); g.ellipse(0,2,15,5,0,0,TAU); g.fill(); g.globalAlpha=1;
+    const bob=Math.abs(Math.sin(t*3))*1.2;
+    g.translate(0,-bob);
+    // legs
     g.strokeStyle='#a06940'; g.lineWidth=7; g.lineCap='round';
-    g.beginPath(); g.moveTo(-3,-30); g.lineTo(-7,-8); g.moveTo(4,-30); g.lineTo(8,-8); g.stroke();
-    g.fillStyle='#c98a5e'; g.beginPath(); g.arc(2,-64,10,0,TAU); g.fill();
-    g.fillStyle='#3a2418'; g.beginPath(); g.arc(2,-67,10.5,Math.PI,TAU); g.fill();
-    g.fillStyle='#b9331f'; g.fillRect(-9,-70,22,4);
-    g.strokeStyle='#a06940'; g.lineWidth=6;
-    const sw=-0.8+Math.sin(t*3)*0.9;
-    g.save(); g.translate(6,-48); g.rotate(sw);
-    g.beginPath(); g.moveTo(0,0); g.lineTo(18,0); g.stroke();
-    g.strokeStyle='#6b4a2a'; g.lineWidth=5;
-    g.beginPath(); g.moveTo(14,0); g.lineTo(34,0); g.stroke();
-    g.fillStyle='#b6c3d2'; g.beginPath(); g.moveTo(30,-4); g.lineTo(44,-12);
-    g.quadraticCurveTo(50,0,44,12); g.lineTo(30,4); g.closePath(); g.fill();
-    g.restore(); g.restore();
+    g.beginPath(); g.moveTo(-4,-28); g.lineTo(-6,-4); g.moveTo(5,-28); g.lineTo(8,-4); g.stroke();
+    // torso + animal-skin tunic
+    g.fillStyle='#c98a5e'; g.fillRect(-9,-52,18,26);
+    g.fillStyle='#b4854f';
+    g.beginPath(); g.moveTo(-11,-44); g.lineTo(11,-44); g.lineTo(9,-24);
+    g.lineTo(4,-28); g.lineTo(-1,-23); g.lineTo(-6,-28); g.lineTo(-10,-24); g.closePath(); g.fill();
+    g.fillStyle='#8f6336'; g.fillRect(-11,-46,22,4);
+    // head
+    g.fillStyle='#c98a5e'; g.beginPath(); g.arc(1,-61,9.5,0,TAU); g.fill();
+    g.fillStyle='#3a2418';
+    g.beginPath(); g.arc(1,-62,10,Math.PI*1.04,TAU*1.0); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.arc(5,-61,2.6,0,TAU); g.fill();
+    g.fillStyle='#20140c'; g.beginPath(); g.arc(5.8,-61,1.4,0,TAU); g.fill();
+    g.fillStyle='#b9331f'; g.fillRect(-9,-67,20,3.5);
+    // swinging arm + axe, kept between roughly 4 and 2 o'clock
+    const sw=0.12+Math.sin(t*3)*0.46;
+    g.save(); g.translate(7,-46); g.rotate(sw);
+    g.strokeStyle='#c98a5e'; g.lineWidth=6; g.lineCap='round';
+    g.beginPath(); g.moveTo(0,0); g.lineTo(15,-3); g.stroke();
+    g.strokeStyle='#6b4a2a'; g.lineWidth=4.5;
+    g.beginPath(); g.moveTo(12,-3); g.lineTo(32,-9); g.stroke();
+    g.fillStyle='#b6c3d2';
+    g.beginPath(); g.moveTo(28,-12); g.lineTo(39,-19);
+    g.quadraticCurveTo(45,-8,38,-1); g.lineTo(29,-5); g.closePath(); g.fill();
+    g.fillStyle='rgba(255,255,255,.4)';
+    g.beginPath(); g.moveTo(30,-12); g.lineTo(38,-17);
+    g.quadraticCurveTo(41,-12,38,-8); g.closePath(); g.fill();
+    g.restore();
+    // far arm
+    g.strokeStyle='#a06940'; g.lineWidth=5.5;
+    g.beginPath(); g.moveTo(-7,-46); g.lineTo(-13,-33); g.stroke();
+    g.restore();
     g.save(); g.translate(w*.72,gy); g.scale(-.7,.7);
     dino(g,t,'#8e5fa8','#4d2f63'); g.restore();
   }
